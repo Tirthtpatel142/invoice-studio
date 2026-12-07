@@ -1,0 +1,6 @@
+{
+  "name": "Invoice Studio",
+  "description": "Self-contained offline Indian GST tax invoice builder with live A4 preview, automatic CGST/SGST/UTGST/IGST calculations, UPI payment QR, local history, and vector A4 PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
