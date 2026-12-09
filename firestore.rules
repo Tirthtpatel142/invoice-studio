@@ -1,0 +1,176 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Strict 64-character lowercase SHA-256 hex digest guard (blocks ID poisoning & guessing)
+    function isValidRoomHash(roomHash) {
+      return roomHash is string
+        && roomHash.size() == 64
+        && roomHash.matches('^[0-9a-f]{64}$');
+    }
+
+    function isValidDeviceId(id) {
+      return id is string
+        && id.size() >= 8
+        && id.size() <= 80
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShopMeta(data) {
+      return data.keys().hasAll([
+          'ownerDeviceId',
+          'syncSalt',
+          'requireApproval',
+          'lockNewDevices',
+          'vaultVersion',
+          'createdAt',
+          'updatedAt',
+          'devices',
+          'pendingDevices',
+          'revokedDevices'
+        ])
+        && data.keys().hasOnly([
+          'ownerDeviceId',
+          'syncSalt',
+          'requireApproval',
+          'lockNewDevices',
+          'vaultVersion',
+          'createdAt',
+          'updatedAt',
+          'devices',
+          'pendingDevices',
+          'revokedDevices'
+        ])
+        && isValidDeviceId(data.ownerDeviceId)
+        && data.syncSalt is string
+        && data.syncSalt.size() >= 16
+        && data.syncSalt.size() <= 64
+        && data.requireApproval is bool
+        && data.lockNewDevices is bool
+        && data.vaultVersion is int
+        && data.vaultVersion >= 0
+        && data.createdAt is int
+        && data.createdAt > 0
+        && data.updatedAt is int
+        && data.updatedAt > 0
+        && data.devices is map
+        && data.devices.size() <= 25
+        && data.pendingDevices is map
+        && data.pendingDevices.size() <= 25
+        && data.revokedDevices is map
+        && data.revokedDevices.size() <= 100;
+    }
+
+    function isValidShopVault(data) {
+      return data.keys().hasAll([
+          'vaultVersion',
+          'iv',
+          'ciphertext',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'vaultVersion',
+          'iv',
+          'ciphertext',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.vaultVersion is int
+        && data.vaultVersion >= 1
+        && data.iv is string
+        && data.iv.size() >= 12
+        && data.iv.size() <= 32
+        && data.ciphertext is string
+        && data.ciphertext.size() >= 1
+        && data.ciphertext.size() <= 950000
+        && data.updatedAt is string
+        && data.updatedAt.size() >= 10
+        && data.updatedAt.size() <= 40
+        && isValidDeviceId(data.updatedBy);
+    }
+
+    // Zero-login E2E encrypted shop room metadata (addressed strictly by 64-char SHA-256 roomHash)
+    // Collection listing is permanently disabled; only single-document get on exact 64-char hash is allowed.
+    match /shops/{roomHash} {
+      allow list: if false;
+      allow get: if isValidRoomHash(roomHash);
+
+      allow create: if isValidRoomHash(roomHash)
+        && isValidShopMeta(incoming())
+        && incoming().devices.keys().hasAll([incoming().ownerDeviceId]);
+
+      allow update: if isValidRoomHash(roomHash)
+        && isValidShopMeta(incoming())
+        && incoming().ownerDeviceId == existing().ownerDeviceId
+        && incoming().syncSalt == existing().syncSalt
+        && incoming().createdAt == existing().createdAt
+        && incoming().devices.keys().hasAll([existing().ownerDeviceId])
+        && (
+          // Action 1: Pending join request (blocked if owner locked new devices)
+          (!existing().lockNewDevices
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pendingDevices', 'updatedAt'])) ||
+          // Action 2: Device join / heartbeat / self-disconnect
+          (incoming().diff(existing()).affectedKeys().hasOnly(['devices', 'updatedAt'])) ||
+          // Action 3: Encrypted vault version increment
+          (incoming().vaultVersion >= existing().vaultVersion
+            && incoming().diff(existing()).affectedKeys().hasOnly(['vaultVersion', 'updatedAt'])) ||
+          // Action 4: Owner approval / rejection / kick / security toggle update (never adds new pending devices while locked)
+          ((!existing().lockNewDevices || incoming().pendingDevices.size() <= existing().pendingDevices.size())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'requireApproval',
+              'lockNewDevices',
+              'devices',
+              'pendingDevices',
+              'revokedDevices',
+              'vaultVersion',
+              'updatedAt'
+            ]))
+        );
+
+      allow delete: if isValidRoomHash(roomHash);
+
+      // Encrypted vault subdocument (single document ID 'current' — E2E AES-256-GCM ciphertext only)
+      match /vault/{vaultDocId} {
+        allow list: if false;
+        allow get: if isValidRoomHash(roomHash)
+          && vaultDocId == 'current'
+          && exists(/databases/$(database)/documents/shops/$(roomHash));
+
+        allow create: if isValidRoomHash(roomHash)
+          && vaultDocId == 'current'
+          && isValidShopVault(incoming())
+          && exists(/databases/$(database)/documents/shops/$(roomHash));
+
+        allow update: if isValidRoomHash(roomHash)
+          && vaultDocId == 'current'
+          && isValidShopVault(incoming())
+          && incoming().vaultVersion >= existing().vaultVersion
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'vaultVersion',
+            'iv',
+            'ciphertext',
+            'updatedAt',
+            'updatedBy'
+          ])
+          && exists(/databases/$(database)/documents/shops/$(roomHash));
+
+        allow delete: if isValidRoomHash(roomHash)
+          && vaultDocId == 'current';
+      }
+    }
+  }
+}

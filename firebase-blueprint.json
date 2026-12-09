@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "ShopMeta": {
+      "title": "ShopMeta",
+      "description": "Zero-login encrypted shop room routing metadata, device roster, pending approval queue, revocation list, and vault version counter keyed by 64-char SHA-256 roomHash.",
+      "type": "object",
+      "properties": {
+        "ownerDeviceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable cryptographic UUID of the shop owner device."
+        },
+        "syncSalt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "description": "Immutable Base64-encoded 16-byte PBKDF2 salt for client-side AES-256-GCM key derivation."
+        },
+        "requireApproval": {
+          "type": "boolean",
+          "description": "Whether new devices must wait for owner approval before accessing the encrypted vault."
+        },
+        "lockNewDevices": {
+          "type": "boolean",
+          "description": "When true, blocks any new device from submitting join requests."
+        },
+        "vaultVersion": {
+          "type": "integer",
+          "description": "Monotonically increasing version counter incremented on each encrypted vault push."
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Immutable room creation epoch timestamp in milliseconds."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Last metadata update epoch timestamp in milliseconds."
+        },
+        "devices": {
+          "type": "object",
+          "description": "Map of approved device IDs to device metadata (name, role, joinedAt, lastActive)."
+        },
+        "pendingDevices": {
+          "type": "object",
+          "description": "Map of pending approval device IDs to request metadata (name, requestedAt)."
+        },
+        "revokedDevices": {
+          "type": "object",
+          "description": "Map of revoked device IDs to revocation timestamps."
+        }
+      },
+      "required": [
+        "ownerDeviceId",
+        "syncSalt",
+        "requireApproval",
+        "lockNewDevices",
+        "vaultVersion",
+        "createdAt",
+        "updatedAt",
+        "devices",
+        "pendingDevices",
+        "revokedDevices"
+      ]
+    },
+    "ShopVault": {
+      "title": "ShopVault",
+      "description": "Client-side AES-256-GCM encrypted shop snapshot stored under /shops/{roomHash}/vault/current.",
+      "type": "object",
+      "properties": {
+        "vaultVersion": {
+          "type": "integer",
+          "description": "Version number matching parent ShopMeta.vaultVersion."
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 32,
+          "description": "Base64-encoded unique 12-byte random IV generated per encrypt."
+        },
+        "ciphertext": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 950000,
+          "description": "Base64-encoded AES-256-GCM ciphertext of the synced shop state."
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO-8601 timestamp of the encrypted push."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Device ID that authored this encrypted vault version."
+        }
+      },
+      "required": [
+        "vaultVersion",
+        "iv",
+        "ciphertext",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/shops/{roomHash}": {
+      "schema": {
+        "$ref": "#/entities/ShopMeta"
+      },
+      "description": "Routing metadata and device access control for an E2E-encrypted shop room addressed strictly by 64-char SHA-256 roomHash."
+    },
+    "/shops/{roomHash}/vault/{vaultDocId}": {
+      "schema": {
+        "$ref": "#/entities/ShopVault"
+      },
+      "description": "AES-256-GCM encrypted shop data blob (single document ID 'current')."
+    }
+  }
+}
