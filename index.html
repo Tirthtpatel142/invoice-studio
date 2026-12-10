@@ -138,6 +138,126 @@
       --modal-backdrop: rgba(0, 0, 0, 0.68);
     }
 
+    /* ---- Personalization: Accent Themes (UI chrome only — A4 PDF & Thermal Receipt stay crisp white paper) ---- */
+    :root {
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --accent-border: rgba(79, 70, 229, 0.34);
+      --accent-glow: rgba(79, 70, 229, 0.28);
+      --primary-bg: var(--accent);
+      --primary-hover: var(--accent-hover);
+      --primary-ink: var(--accent-ink);
+      --focus-ring: var(--accent-soft);
+    }
+    :root[data-theme="dark"],
+    body.dark {
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(99, 102, 241, 0.2);
+      --accent-border: rgba(129, 140, 248, 0.42);
+      --accent-glow: rgba(99, 102, 241, 0.36);
+      --primary-bg: var(--accent);
+      --primary-hover: var(--accent-hover);
+      --primary-ink: var(--accent-ink);
+      --focus-ring: var(--accent-soft);
+    }
+
+    :root[data-accent="emerald"] {
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-border: rgba(5, 150, 105, 0.34);
+      --accent-glow: rgba(5, 150, 105, 0.28);
+    }
+    :root[data-theme="dark"][data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-ink: #052e16;
+      --accent-soft: rgba(16, 185, 129, 0.2);
+      --accent-border: rgba(52, 211, 153, 0.44);
+      --accent-glow: rgba(16, 185, 129, 0.34);
+    }
+
+    :root[data-accent="blue"] {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --accent-border: rgba(37, 99, 235, 0.34);
+      --accent-glow: rgba(37, 99, 235, 0.28);
+    }
+    :root[data-theme="dark"][data-accent="blue"] {
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.22);
+      --accent-border: rgba(96, 165, 250, 0.44);
+      --accent-glow: rgba(59, 130, 246, 0.36);
+    }
+
+    :root[data-accent="amber"] {
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(217, 119, 6, 0.13);
+      --accent-border: rgba(217, 119, 6, 0.36);
+      --accent-glow: rgba(217, 119, 6, 0.28);
+    }
+    :root[data-theme="dark"][data-accent="amber"] {
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-ink: #1c1917;
+      --accent-soft: rgba(245, 158, 11, 0.22);
+      --accent-border: rgba(251, 191, 36, 0.44);
+      --accent-glow: rgba(245, 158, 11, 0.35);
+    }
+
+    :root[data-accent="rose"] {
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(225, 29, 72, 0.12);
+      --accent-border: rgba(225, 29, 72, 0.34);
+      --accent-glow: rgba(225, 29, 72, 0.28);
+    }
+    :root[data-theme="dark"][data-accent="rose"] {
+      --accent: #f43f5e;
+      --accent-hover: #fb7185;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(244, 63, 94, 0.22);
+      --accent-border: rgba(251, 113, 133, 0.44);
+      --accent-glow: rgba(244, 63, 94, 0.35);
+    }
+
+    /* ---- Personalization: Compact UI Density ---- */
+    :root[data-density="compact"] .sec {
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    :root[data-density="compact"] .field {
+      margin-bottom: 8px;
+    }
+    :root[data-density="compact"] input:not([type="checkbox"]):not([type="radio"]),
+    :root[data-density="compact"] select,
+    :root[data-density="compact"] textarea {
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+    :root[data-density="compact"] .item-card {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    :root[data-density="compact"] .hist-row {
+      padding: 9px 11px;
+    }
+    :root[data-density="compact"] .pane {
+      padding: 12px 14px 28px;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
@@ -301,6 +421,31 @@
       align-items: center;
       gap: 7px;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      .topbar-actions {
+        gap: 5px;
+      }
+      .topbar-actions button {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+      #btnThemeTop span,
+      #btnSettingsTop span {
+        display: none;
+      }
+      #btnThemeTop,
+      #btnSettingsTop {
+        padding: 6px 8px;
+      }
     }
 
     /* Main two-column workspace */
@@ -4019,6 +4164,758 @@
         print-color-adjust: exact;
       }
     }
+
+    /* ---- Strict Auth Lock & Futuristic Full-Screen Auth Gate ---- */
+    html, body {
+      overflow-x: clip;
+    }
+    body.auth-locked {
+      overflow: hidden !important;
+      max-width: 100vw;
+    }
+    body.auth-locked > .topbar,
+    body.auth-locked > .layout,
+    body.auth-locked > .mobile-bar {
+      pointer-events: none;
+      user-select: none;
+      filter: blur(10px) saturate(0.85);
+      opacity: 0.35;
+      max-width: 100vw;
+      overflow: hidden;
+      transition: filter 220ms ease, opacity 220ms ease;
+    }
+
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      overflow-y: auto;
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 12%, var(--accent-soft), transparent 65%),
+        radial-gradient(ellipse 65% 55% at 88% 85%, rgba(14, 165, 233, 0.14), transparent 65%),
+        linear-gradient(155deg, #f4f5fa 0%, #eceff7 50%, #f5f3ef 100%);
+    }
+    :root[data-theme="dark"] .auth-gate,
+    body.dark .auth-gate {
+      background:
+        radial-gradient(ellipse 70% 55% at 18% 12%, var(--accent-glow), transparent 60%),
+        radial-gradient(ellipse 65% 55% at 85% 88%, rgba(14, 165, 233, 0.18), transparent 60%),
+        linear-gradient(155deg, #090b10 0%, #10141f 55%, #0c0f17 100%);
+    }
+    .auth-gate::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(128, 128, 160, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(128, 128, 160, 0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.65), transparent 80%);
+    }
+
+    .auth-gate-theme-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 960;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink);
+      font-weight: 500;
+    }
+    :root[data-theme="dark"] .auth-gate-theme-btn,
+    body.dark .auth-gate-theme-btn {
+      background: rgba(24, 27, 36, 0.78);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 448px;
+      margin: auto;
+      padding: 22px 24px 20px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 24px 64px -16px rgba(15, 23, 42, 0.18),
+        0 0 0 1px rgba(24, 24, 27, 0.06);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    :root[data-theme="dark"] .auth-card,
+    body.dark .auth-card {
+      background: rgba(22, 26, 35, 0.84);
+      border-color: rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 28px 72px -18px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .auth-brand-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .auth-emblem {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px -8px var(--accent-glow);
+      margin-bottom: 12px;
+    }
+    .auth-emblem svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+    .auth-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .auth-tagline {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .auth-sec-note {
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .auth-tab-btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+    .auth-tab-btn.on {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    :root[data-theme="dark"] .auth-tab-btn.on,
+    body.dark .auth-tab-btn.on {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-field {
+      margin-bottom: 12px;
+    }
+    .auth-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .auth-label-row label,
+    .auth-field > label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 5px;
+    }
+    .auth-label-row label {
+      margin-bottom: 0;
+    }
+    .auth-link-btn {
+      border: 0;
+      background: transparent;
+      padding: 4px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .auth-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .auth-input-wrap input {
+      padding-right: 46px;
+    }
+    .auth-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .auth-pw-toggle {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .auth-pw-toggle:hover {
+      color: var(--ink);
+      background: var(--ghost-hover);
+    }
+    .auth-pw-toggle svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .pw-strength {
+      margin-top: 7px;
+    }
+    .pw-strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .pw-strength-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--line);
+      transition: background-color 180ms ease;
+    }
+    .pw-strength[data-level="1"] .pw-strength-bar:nth-child(-n+1) { background: #ef4444; }
+    .pw-strength[data-level="2"] .pw-strength-bar:nth-child(-n+2) { background: #f59e0b; }
+    .pw-strength[data-level="3"] .pw-strength-bar:nth-child(-n+3) { background: #3b82f6; }
+    .pw-strength[data-level="4"] .pw-strength-bar:nth-child(-n+4) { background: #10b981; }
+    .pw-strength-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .pw-strength-label {
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .auth-feedback {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .auth-feedback.ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .auth-primary-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+      box-shadow: 0 10px 22px -10px var(--accent-glow);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .auth-google-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+    .auth-google-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--line-hover);
+    }
+    .auth-google-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .auth-guest-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px dashed var(--line-strong);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .auth-guest-btn:hover {
+      background: var(--ghost-hover);
+      border-color: var(--line-hover);
+      color: var(--ink);
+    }
+    .auth-guest-sub {
+      margin: 6px 0 0;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .auth-loading-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ---- Topbar Profile Avatar Button ---- */
+    .profile-top-btn {
+      padding: 4px 10px 4px 5px;
+      gap: 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      min-height: 36px;
+    }
+    .profile-top-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-border);
+    }
+    .profile-avatar-sm {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .profile-avatar-sm.is-guest {
+      background: var(--secondary-bg);
+      color: var(--ink-2);
+      border: 1px solid var(--line-strong);
+    }
+    .profile-avatar-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-top-label {
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .profile-top-label { display: none; }
+      .profile-top-btn { padding: 4px; min-width: 38px; justify-content: center; }
+    }
+
+    /* ---- Profile & Personalization Modal ---- */
+    .profile-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 880;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .profile-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: min(90vh, 760px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 70px -16px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+    }
+    :root[data-theme="dark"] .profile-dialog,
+    body.dark .profile-dialog {
+      background: rgba(24, 27, 35, 0.96);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .profile-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .profile-body {
+      padding: 18px 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .profile-account-card {
+      padding: 16px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse 80% 90% at 95% 5%, var(--accent-soft), transparent 65%),
+        var(--surface-subtle);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .profile-identity-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .profile-avatar-lg {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 10px 22px -10px var(--accent-glow);
+    }
+    .profile-avatar-lg.is-guest {
+      background: var(--secondary-bg);
+      color: var(--ink-2);
+      border: 1px solid var(--line-strong);
+      box-shadow: none;
+    }
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-id-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .profile-name-disp {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .profile-email-disp {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .profile-meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-sync-ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .profile-sync-warn {
+      color: var(--warn);
+      font-weight: 600;
+    }
+    .profile-edit-name-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .profile-edit-name-row input {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .profile-edit-name-row button {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .profile-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .profile-sec-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .profile-control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .profile-control-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .profile-control-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .accent-swatch-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .accent-swatch-btn {
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 120ms ease, background-color 140ms ease;
+    }
+    .accent-swatch-btn:hover {
+      border-color: var(--line-hover);
+      background: var(--surface-hover);
+    }
+    .accent-swatch-btn.on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .accent-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+    .accent-swatch-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    .profile-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .profile-seg-btn {
+      min-height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .profile-seg-btn.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .profile-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
+    .profile-action-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .profile-action-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .profile-action-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .profile-signout-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ---- Settings Guest Mode Notice Card ---- */
+    .sync-guest-banner {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sync-guest-banner p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .sync-guest-banner .btn-row {
+      margin-top: 2px;
+    }
+
+    @media (max-width: 520px) {
+      .auth-card {
+        padding: 22px 18px 20px;
+        border-radius: 20px;
+      }
+      .profile-modal {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .profile-dialog {
+        max-height: 92vh;
+        border-radius: 22px 22px 0 0;
+        border-bottom: 0;
+      }
+    }
   </style>
 </head>
 <body data-tab="invoice">
@@ -4050,6 +4947,13 @@
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
         <span>Settings</span>
+      </button>
+      <button type="button" id="btnProfileTop" class="icon-btn profile-top-btn" aria-haspopup="dialog" aria-controls="profileModal" title="Profile &amp; Personalization">
+        <span class="profile-avatar-sm is-guest" id="topProfileAvatar">
+          <img id="topProfilePhoto" alt="" referrerpolicy="no-referrer" hidden>
+          <span id="topProfileInitials" aria-hidden="true">G</span>
+        </span>
+        <span class="profile-top-label" id="topProfileLabel">Guest</span>
       </button>
     </div>
   </header>
@@ -4894,11 +5798,25 @@
           </div>
         </section>
 
+        <!-- Guest Mode Notice (Shown ONLY in Guest Mode while Live Multi-Phone Sync is hidden) -->
+        <section class="settings-sec" id="settingsSyncGuestCard" hidden>
+          <div class="sec-head">
+            <h3 class="sec-title">Cloud Sync &amp; Live Multi-Phone Sync</h3>
+            <span class="sec-sub">Offline Guest Mode</span>
+          </div>
+          <div class="sync-guest-banner">
+            <p>Signed in as Guest (Offline Mode). Sign in with Google or an Invoice Studio account to unlock Live Multi-Phone Sync &amp; Cloud Backup.</p>
+            <div class="btn-row">
+              <button type="button" class="sm primary" id="btnGuestSettingsSignIn">Sign In / Create Account</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Live Multi-Phone Sync (6-Digit Code + E2E AES-256-GCM) -->
         <section class="settings-sec" id="settingsSyncSec">
           <div class="sec-head">
             <h3 class="sec-title">Live Multi-Phone Sync (6-Digit Code)</h3>
-            <span class="sec-sub">E2E AES-256-GCM · No login</span>
+            <span class="sec-sub">E2E AES-256-GCM · Account unlocked</span>
           </div>
 
           <div class="sync-status-row">
@@ -5205,10 +6123,266 @@
     </div>
   </div>
 
+  <!-- Futuristic Full-Screen Authentication Gate -->
+  <div class="auth-gate" id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <button type="button" id="btnAuthThemeToggle" class="icon-btn theme-btn auth-gate-theme-btn" aria-label="Toggle Dark / Light Mode" title="Toggle Dark / Light Mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <span id="authThemeLabel">Dark</span>
+    </button>
+
+    <div class="auth-card">
+      <div class="auth-brand-head">
+        <div class="auth-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2h12a1 1 0 0 1 1 1v18l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1z"/>
+            <line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="9" y1="12" x2="15" y2="12"/>
+            <line x1="9" y1="16" x2="12" y2="16"/>
+          </svg>
+        </div>
+        <h1 class="auth-title" id="authGateTitle">Invoice Studio</h1>
+        <p class="auth-tagline">Smart GST Billing, Thermal POS &amp; Encrypted Cloud Sync</p>
+        <p class="auth-sec-note">Protected by Firebase Auth &amp; App Check · Private by default · Version 1</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="auth-tab-btn on" id="authTabSignIn" role="tab" aria-selected="true" aria-controls="authSignInPane" data-auth-tab="signin">Sign In</button>
+        <button type="button" class="auth-tab-btn" id="authTabSignUp" role="tab" aria-selected="false" aria-controls="authSignUpPane" data-auth-tab="signup">Create Account</button>
+      </div>
+
+      <div class="auth-feedback" id="authFeedbackBanner" role="alert" hidden></div>
+
+      <!-- Tab 1: Sign In -->
+      <form id="authSignInPane" novalidate>
+        <div class="auth-field">
+          <label for="authLoginEmail">Email Address</label>
+          <input id="authLoginEmail" type="email" autocomplete="email" placeholder="you@shopname.com" required>
+        </div>
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="authLoginPassword">Password</label>
+            <button type="button" class="auth-link-btn" id="btnAuthForgotPw">Forgot Password?</button>
+          </div>
+          <div class="auth-input-wrap">
+            <input id="authLoginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button type="button" class="auth-pw-toggle" id="btnToggleLoginPw" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="primary auth-primary-btn" id="btnAuthSignIn">Sign In</button>
+      </form>
+
+      <!-- Tab 2: Create Account -->
+      <form id="authSignUpPane" novalidate hidden>
+        <div class="auth-field">
+          <label for="authSignUpName">Full Name / Shop Owner Name</label>
+          <input id="authSignUpName" type="text" maxlength="60" autocomplete="name" placeholder="e.g., Aarav Patel" required>
+        </div>
+        <div class="auth-field">
+          <label for="authSignUpEmail">Email Address</label>
+          <input id="authSignUpEmail" type="email" autocomplete="email" placeholder="you@shopname.com" required>
+        </div>
+        <div class="auth-field">
+          <label for="authSignUpPassword">Password</label>
+          <div class="auth-input-wrap">
+            <input id="authSignUpPassword" type="password" autocomplete="new-password" placeholder="Min 8 chars, upper, lower &amp; number" required>
+            <button type="button" class="auth-pw-toggle" id="btnToggleSignUpPw" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="pw-strength" id="authPwStrength" data-level="0" aria-live="polite">
+            <div class="pw-strength-bars" aria-hidden="true">
+              <span class="pw-strength-bar"></span>
+              <span class="pw-strength-bar"></span>
+              <span class="pw-strength-bar"></span>
+              <span class="pw-strength-bar"></span>
+            </div>
+            <div class="pw-strength-meta">
+              <span class="pw-strength-label" id="authPwStrengthLabel">Enter a password</span>
+              <span id="authPwStrengthHint">8+ chars · Aa · 0-9</span>
+            </div>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="authSignUpConfirm">Confirm Password</label>
+          <div class="auth-input-wrap">
+            <input id="authSignUpConfirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" required>
+            <button type="button" class="auth-pw-toggle" id="btnToggleSignUpConfirm" aria-label="Show confirm password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="primary auth-primary-btn" id="btnAuthSignUp">Create Account</button>
+      </form>
+
+      <div class="auth-divider"><span>or continue with</span></div>
+
+      <!-- Fixed Google Login Button (Always visible regardless of active tab) -->
+      <button type="button" class="auth-google-btn" id="btnAuthGoogle">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.94 1.19 15.23 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <!-- Guest Mode Button (Always below Google Login) -->
+      <button type="button" class="auth-guest-btn" id="btnAuthGuest">Continue as Guest (Offline Only)</button>
+      <p class="auth-guest-sub">Private local storage on this device · Sign in anytime to sync across phones</p>
+      <p class="auth-loading-note" id="authLoadingNote" hidden>Checking session…</p>
+    </div>
+  </div>
+
+  <!-- Futuristic Profile & Personalization Modal -->
+  <div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
+    <div class="profile-dialog">
+      <div class="profile-head">
+        <h2 id="profileModalTitle">Profile &amp; Personalization</h2>
+        <button type="button" class="ghost settings-close" id="btnCloseProfile" aria-label="Close profile">&times;</button>
+      </div>
+      <div class="profile-body">
+        <!-- Account Card -->
+        <div class="profile-account-card">
+          <div class="profile-identity-row">
+            <div class="profile-avatar-lg is-guest" id="profileModalAvatar">
+              <img id="profileModalPhoto" alt="" referrerpolicy="no-referrer" hidden>
+              <span id="profileModalInitials" aria-hidden="true">G</span>
+            </div>
+            <div class="profile-id-text">
+              <div class="profile-name-disp" id="profileNameDisplay">Guest User</div>
+              <div class="profile-email-disp" id="profileEmailDisplay">Offline Guest Session</div>
+              <div class="profile-meta-line" id="profileMetaLine">
+                <span id="profileProviderText">Guest Mode</span>
+                <span>·</span>
+                <span id="profileSyncStatusText">Offline Only</span>
+                <span id="profileVerifySep" hidden>·</span>
+                <span id="profileVerifyText" hidden>Verified</span>
+                <button type="button" class="auth-link-btn" id="btnProfileResendVerify" hidden>Resend verification</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-edit-name-row" id="profileEditNameRow" hidden>
+            <input id="profileDisplayNameInput" type="text" maxlength="60" placeholder="Your display name" aria-label="Display name">
+            <button type="button" class="sm primary" id="btnProfileSaveName">Save Name</button>
+          </div>
+
+          <div id="profileGuestUpgradeBox" hidden>
+            <button type="button" class="primary auth-primary-btn" id="btnProfileGuestSignIn">Sign In / Create Account for Cloud Sync</button>
+          </div>
+        </div>
+
+        <!-- Personalization Controls -->
+        <div class="profile-section">
+          <h3 class="profile-sec-title">Personalization</h3>
+
+          <div class="profile-control-row">
+            <span class="profile-control-label">Accent Theme</span>
+            <span class="profile-control-sub">Personalizes UI controls while keeping A4 PDF &amp; Thermal Receipts crisp white paper.</span>
+            <div class="accent-swatch-row" id="profileAccentRow" role="group" aria-label="Accent Theme">
+              <button type="button" class="accent-swatch-btn on" data-accent-pick="indigo" aria-pressed="true">
+                <span class="accent-dot" style="background:#4f46e5"></span>
+                <span class="accent-swatch-lbl">Indigo</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-pick="emerald" aria-pressed="false">
+                <span class="accent-dot" style="background:#059669"></span>
+                <span class="accent-swatch-lbl">Emerald</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-pick="blue" aria-pressed="false">
+                <span class="accent-dot" style="background:#2563eb"></span>
+                <span class="accent-swatch-lbl">Royal</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-pick="amber" aria-pressed="false">
+                <span class="accent-dot" style="background:#d97706"></span>
+                <span class="accent-swatch-lbl">Amber</span>
+              </button>
+              <button type="button" class="accent-swatch-btn" data-accent-pick="rose" aria-pressed="false">
+                <span class="accent-dot" style="background:#e11d48"></span>
+                <span class="accent-swatch-lbl">Rose</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="profile-control-row">
+            <span class="profile-control-label">UI Density</span>
+            <div class="profile-seg" role="group" aria-label="UI Density">
+              <button type="button" class="profile-seg-btn on" id="btnDensityComfortable" data-density-pick="comfortable" aria-pressed="true">Comfortable</button>
+              <button type="button" class="profile-seg-btn" id="btnDensityCompact" data-density-pick="compact" aria-pressed="false">Compact</button>
+            </div>
+          </div>
+
+          <div class="profile-control-row">
+            <span class="profile-control-label">Default Bill Mode</span>
+            <div class="profile-seg" role="group" aria-label="Default Bill Mode">
+              <button type="button" class="profile-seg-btn" id="btnPrefBillSimple" data-billpref-pick="simple" aria-pressed="false">Simple Bill</button>
+              <button type="button" class="profile-seg-btn on" id="btnPrefBillGst" data-billpref-pick="gst" aria-pressed="true">GST Bill</button>
+            </div>
+          </div>
+
+          <div class="profile-control-row">
+            <span class="profile-control-label">Default Voice Language</span>
+            <div class="profile-seg" role="group" aria-label="Default Voice Language">
+              <button type="button" class="profile-seg-btn on" id="btnPrefVoiceEn" data-voicepref-pick="en-IN" aria-pressed="true">English (en-IN)</button>
+              <button type="button" class="profile-seg-btn" id="btnPrefVoiceGu" data-voicepref-pick="gu-IN" aria-pressed="false">ગુજરાતી (gu-IN)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security & Session Controls -->
+        <div class="profile-section">
+          <h3 class="profile-sec-title">Security &amp; Session</h3>
+
+          <div class="profile-action-row">
+            <div class="profile-action-info">
+              <span class="profile-action-title">4-Digit App Lock PIN</span>
+              <span class="profile-action-sub" id="profilePinStatusText">Not enabled on this device</span>
+            </div>
+            <button type="button" class="sm" id="btnProfileAppPin">Manage PIN</button>
+          </div>
+
+          <div class="profile-action-row" id="profilePasswordResetRow" hidden>
+            <div class="profile-action-info">
+              <span class="profile-action-title">Change Password</span>
+              <span class="profile-action-sub">Send a secure password reset link to your email</span>
+            </div>
+            <button type="button" class="sm" id="btnProfileResetPw">Send Reset Email</button>
+          </div>
+
+          <button type="button" class="danger-btn profile-signout-btn" id="btnProfileSignOut">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module">
-    (async function initInvoiceStudioFirebaseRtdbSdk() {
+    (async function initInvoiceStudioFirebaseSdk() {
       const FIREBASE_SDK_VERSION = "11.4.0";
       const RECAPTCHA_ENTERPRISE_SITE_KEY = "6Lfn7kMuAAAAAIOmf144ly6w--KaNEUqiU8uCj2B";
       const firebaseConfig = {
@@ -5238,35 +6412,105 @@
         removePath: null,
         watchPath: null
       };
+      const authBridge = {
+        isReady: false,
+        loading: true,
+        persistence: "browserLocalPersistence",
+        initError: null,
+        ensureAuth: null,
+        getCurrentUser: null,
+        onAuthStateChanged: null,
+        handleRedirectResult: null,
+        signInEmail: null,
+        signUpEmail: null,
+        signInGoogle: null,
+        sendPasswordReset: null,
+        sendVerification: null,
+        updateDisplayName: null,
+        signOut: null
+      };
       window.__INVOICE_STUDIO_RTDB_SDK__ = sdkBridge;
+      window.__INVOICE_STUDIO_AUTH_SDK__ = authBridge;
+
+      function mapFirebaseUser(user) {
+        if (!user) return null;
+        const providers = Array.isArray(user.providerData) ? user.providerData : [];
+        let providerId = "password";
+        if (providers.some((p) => p && p.providerId === "google.com")) {
+          providerId = "google.com";
+        } else if (providers[0] && providers[0].providerId) {
+          providerId = providers[0].providerId;
+        }
+        return {
+          uid: String(user.uid || ""),
+          email: String(user.email || ""),
+          displayName: String(user.displayName || ""),
+          photoURL: String(user.photoURL || ""),
+          emailVerified: Boolean(user.emailVerified),
+          providerId: providerId
+        };
+      }
+
+      function shouldPreferRedirectAuth() {
+        try {
+          const ua = String(navigator.userAgent || "");
+          return /FBAN|FBAV|Instagram|Line\/|WebView|; wv\)/i.test(ua);
+        } catch (e) {
+          return false;
+        }
+      }
 
       try {
         const baseCdn = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
-        const [appMod, appCheckMod, dbMod] = await Promise.all([
+        const [appMod, appCheckMod, dbMod, authMod] = await Promise.all([
           import(`${baseCdn}/firebase-app.js`),
           import(`${baseCdn}/firebase-app-check.js`),
-          import(`${baseCdn}/firebase-database.js`)
+          import(`${baseCdn}/firebase-database.js`),
+          import(`${baseCdn}/firebase-auth.js`)
         ]);
 
         if (typeof appMod.setLogLevel === "function") {
           appMod.setLogLevel("silent");
         }
 
+        let appInstance = null;
+        let appCheckInitialized = false;
         let databaseInstance = null;
+        let authInstance = null;
+        let persistencePromise = null;
+
+        const ensureAppAndAppCheck = () => {
+          if (!appInstance) {
+            const existingApps = typeof appMod.getApps === "function" ? appMod.getApps() : [];
+            appInstance = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(firebaseConfig);
+          }
+          if (!appCheckInitialized) {
+            // Initialize Firebase App Check (reCAPTCHA Enterprise) immediately after initializeApp() and BEFORE getDatabase() and getAuth()
+            appCheckMod.initializeAppCheck(appInstance, {
+              provider: new appCheckMod.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+              isTokenAutoRefreshEnabled: true
+            });
+            appCheckInitialized = true;
+            sdkBridge.appCheckEnabled = true;
+          }
+          return appInstance;
+        };
+
         const ensureInitialized = () => {
           if (databaseInstance) return databaseInstance;
-          const existingApps = typeof appMod.getApps === "function" ? appMod.getApps() : [];
-          const app = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(firebaseConfig);
-
-          // Initialize Firebase App Check (reCAPTCHA Enterprise) immediately after initializeApp() and BEFORE getDatabase()
-          appCheckMod.initializeAppCheck(app, {
-            provider: new appCheckMod.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
-            isTokenAutoRefreshEnabled: true
-          });
-          sdkBridge.appCheckEnabled = true;
-
+          const app = ensureAppAndAppCheck();
           databaseInstance = dbMod.getDatabase(app);
           return databaseInstance;
+        };
+
+        const ensureAuth = () => {
+          if (authInstance) return authInstance;
+          const app = ensureAppAndAppCheck();
+          authInstance = authMod.getAuth(app);
+          if (!persistencePromise && typeof authMod.setPersistence === "function" && authMod.browserLocalPersistence) {
+            persistencePromise = authMod.setPersistence(authInstance, authMod.browserLocalPersistence).catch(() => {});
+          }
+          return authInstance;
         };
 
         const cleanPath = (p) => String(p || "").replace(/^\/+/, "");
@@ -5304,22 +6548,120 @@
           );
         };
 
-        // If this device already has an active cloud sync session, initialize App Check + Database immediately
+        authBridge.ensureAuth = ensureAuth;
+        authBridge.getCurrentUser = () => {
+          const auth = ensureAuth();
+          return mapFirebaseUser(auth.currentUser);
+        };
+        authBridge.onAuthStateChanged = (cb) => {
+          const auth = ensureAuth();
+          return authMod.onAuthStateChanged(auth, (user) => {
+            try { cb(mapFirebaseUser(user)); } catch (e) {}
+          });
+        };
+        authBridge.handleRedirectResult = async () => {
+          const auth = ensureAuth();
+          if (persistencePromise) await persistencePromise;
+          try {
+            const res = await authMod.getRedirectResult(auth);
+            return res && res.user ? mapFirebaseUser(res.user) : null;
+          } catch (err) {
+            throw err;
+          }
+        };
+        authBridge.signInEmail = async (email, password) => {
+          const auth = ensureAuth();
+          if (persistencePromise) await persistencePromise;
+          const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
+          return mapFirebaseUser(cred.user);
+        };
+        authBridge.signUpEmail = async (displayName, email, password) => {
+          const auth = ensureAuth();
+          if (persistencePromise) await persistencePromise;
+          const cred = await authMod.createUserWithEmailAndPassword(auth, email, password);
+          if (displayName && typeof authMod.updateProfile === "function") {
+            try {
+              await authMod.updateProfile(cred.user, { displayName: String(displayName).trim() });
+            } catch (e) {}
+          }
+          if (typeof authMod.sendEmailVerification === "function") {
+            try {
+              await authMod.sendEmailVerification(cred.user);
+            } catch (e) {}
+          }
+          return mapFirebaseUser(auth.currentUser || cred.user);
+        };
+        authBridge.signInGoogle = async () => {
+          const auth = ensureAuth();
+          if (persistencePromise) await persistencePromise;
+          const provider = new authMod.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          if (shouldPreferRedirectAuth()) {
+            try { sessionStorage.setItem("invoice-studio.authRedirectPending", "1"); } catch (e) {}
+            await authMod.signInWithRedirect(auth, provider);
+            return { redirected: true, user: null };
+          }
+          try {
+            const cred = await authMod.signInWithPopup(auth, provider);
+            return { redirected: false, user: mapFirebaseUser(cred.user) };
+          } catch (err) {
+            const code = String(err && err.code || "").toLowerCase();
+            if (
+              code === "auth/popup-blocked" ||
+              code === "auth/operation-not-supported-in-this-environment" ||
+              code === "auth/web-storage-unsupported"
+            ) {
+              try { sessionStorage.setItem("invoice-studio.authRedirectPending", "1"); } catch (e) {}
+              await authMod.signInWithRedirect(auth, provider);
+              return { redirected: true, user: null };
+            }
+            throw err;
+          }
+        };
+        authBridge.sendPasswordReset = async (email) => {
+          const auth = ensureAuth();
+          await authMod.sendPasswordResetEmail(auth, email);
+        };
+        authBridge.sendVerification = async () => {
+          const auth = ensureAuth();
+          if (!auth.currentUser) throw new Error("NOT_SIGNED_IN");
+          await authMod.sendEmailVerification(auth.currentUser);
+        };
+        authBridge.updateDisplayName = async (newName) => {
+          const auth = ensureAuth();
+          if (!auth.currentUser) throw new Error("NOT_SIGNED_IN");
+          await authMod.updateProfile(auth.currentUser, { displayName: String(newName || "").trim() });
+          return mapFirebaseUser(auth.currentUser);
+        };
+        authBridge.signOut = async () => {
+          const auth = ensureAuth();
+          await authMod.signOut(auth);
+        };
+
+        // Restore persisted Firebase Auth session or OAuth redirect return immediately when present
         try {
-          const savedSync = JSON.parse(localStorage.getItem("invoice-studio.sync.v1") || "null");
-          if (savedSync && (savedSync.mode === "owner" || savedSync.mode === "staff" || savedSync.mode === "pending")) {
-            ensureInitialized();
+          const hasSavedAuth = localStorage.getItem("invoice-studio.hasAuthSession.v1") === "1";
+          const hasPendingRedirect = sessionStorage.getItem("invoice-studio.authRedirectPending") === "1";
+          if (hasSavedAuth || hasPendingRedirect) {
+            ensureAuth();
           }
         } catch (e) {}
 
         sdkBridge.isReady = true;
         sdkBridge.loading = false;
+        authBridge.isReady = true;
+        authBridge.loading = false;
         window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: true } }));
+        window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: true } }));
       } catch (err) {
         sdkBridge.isReady = false;
         sdkBridge.loading = false;
         sdkBridge.initError = err;
+        authBridge.isReady = false;
+        authBridge.loading = false;
+        authBridge.initError = err;
         window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: false, error: err } }));
+        window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: false, error: err } }));
       }
     })();
   </script>
@@ -5890,16 +7232,6 @@
         return nm || `Business ${(idx || 0) + 1}`;
       }
 
-      function load() {
-        try {
-          const raw = localStorage.getItem(LS);
-          if (raw) {
-            return migrateToMultiBusiness(JSON.parse(raw));
-          }
-        } catch (e) {}
-        return migrateToMultiBusiness(defaults());
-      }
-
       const APP_VERSION = "Version 1";
       const THEME_LS = "invoice-studio.theme";
       const PAPER_WIDTH_LS = "invoice-studio.paperWidth";
@@ -5907,6 +7239,11 @@
       const PIN_LS = "invoice-studio.appPin";
       const SYNC_LS = "invoice-studio.sync.v1";
       const SYNC_CUSTOM_DB_URL_LS = "invoice-studio.syncDbUrl";
+      const AUTH_MODE_LS = "invoice-studio.authMode.v1";
+      const PREFS_LS = "invoice-studio.prefs.v1";
+      const VALID_ACCENTS = ["indigo", "emerald", "blue", "amber", "rose"];
+      const VALID_DENSITIES = ["comfortable", "compact"];
+      const VALID_VOICE_LANGS = ["en-IN", "gu-IN"];
       const SYNC_POLL_MS = 5000;
       const SYNC_PENDING_TTL_MS = 5 * 60 * 1000;
       const SYNC_MAX_VAULT_BYTES = 2 * 1024 * 1024;
@@ -5914,6 +7251,233 @@
       const SYNC_LOCKOUT_MAX_ATTEMPTS = 5;
       const SYNC_LOCKOUT_MS = 60 * 1000;
       const SYNC_PBKDF2_ITERATIONS = 200000;
+
+      // ---- Authentication, Account Isolation & Personalization Pure Helpers ----
+
+      function sanitizeScopeSegment(raw) {
+        return String(raw || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 128);
+      }
+
+      function getAccountScopeKey(session) {
+        if (!session || typeof session !== "object") return "";
+        if (session.status === "signed_in") {
+          const cleanUid = sanitizeScopeSegment(session.uid);
+          return cleanUid ? `uid_${cleanUid}` : "";
+        }
+        if (session.status === "guest") return "guest";
+        return "";
+      }
+
+      function getScopedStorageKey(baseKey, scopeKey) {
+        const cleanBase = String(baseKey || "").trim();
+        const cleanScope = String(scopeKey || "").trim();
+        return cleanScope ? `${cleanBase}.${cleanScope}` : cleanBase;
+      }
+
+      function canUseCloudSync(session) {
+        return Boolean(
+          session &&
+          session.status === "signed_in" &&
+          !session.isGuest &&
+          sanitizeScopeSegment(session.uid).length > 0
+        );
+      }
+
+      function sanitizeSafePhotoUrl(rawUrl) {
+        const s = String(rawUrl || "").trim();
+        if (!s) return "";
+        try {
+          const parsed = new URL(s);
+          if (parsed.protocol !== "https:") return "";
+          return parsed.toString();
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function getInitialsFromProfile(displayName, email, isGuest) {
+        if (isGuest) return "G";
+        const name = String(displayName || "").trim();
+        if (name) {
+          const parts = name.split(/\s+/).filter(Boolean);
+          if (parts.length >= 2) {
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+          }
+          return name.slice(0, 2).toUpperCase();
+        }
+        const em = String(email || "").trim();
+        if (em) return em.slice(0, 2).toUpperCase();
+        return "IS";
+      }
+
+      function evaluatePasswordStrength(password) {
+        const pw = String(password || "");
+        const hasMinLen = pw.length >= 8;
+        const hasUpper = /[A-Z]/.test(pw);
+        const hasLower = /[a-z]/.test(pw);
+        const hasNumber = /[0-9]/.test(pw);
+        const hasSpecial = /[^A-Za-z0-9]/.test(pw);
+        if (!pw) {
+          return {
+            score: 0,
+            label: "Enter a password",
+            valid: false,
+            hasMinLen: false,
+            hasUpper: false,
+            hasLower: false,
+            hasNumber: false,
+            hasSpecial: false
+          };
+        }
+        let score = 0;
+        if (hasMinLen) score += 1;
+        if (hasUpper && hasLower) score += 1;
+        if (hasNumber) score += 1;
+        if ((pw.length >= 12 || hasSpecial) && hasMinLen) score += 1;
+        if (score === 0) score = 1;
+        const valid = hasMinLen && hasUpper && hasLower && hasNumber;
+        const labels = ["Enter a password", "Weak", "Fair", "Good", "Strong"];
+        return {
+          score: score,
+          label: labels[score] || "Weak",
+          valid: valid,
+          hasMinLen: hasMinLen,
+          hasUpper: hasUpper,
+          hasLower: hasLower,
+          hasNumber: hasNumber,
+          hasSpecial: hasSpecial
+        };
+      }
+
+      function classifyAuthError(err) {
+        const code = String((err && err.code) || "").toLowerCase();
+        const msg = String((err && err.message) || err || "").toLowerCase();
+        if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+          return "Incorrect email or password. Please double-check and try again.";
+        }
+        if (code === "auth/user-not-found") {
+          return "No account found with this email. Switch to Create Account to sign up.";
+        }
+        if (code === "auth/email-already-in-use") {
+          return "An account with this email already exists. Switch to Sign In instead.";
+        }
+        if (code === "auth/weak-password") {
+          return "Password is too weak. Use at least 8 characters with uppercase, lowercase, and a number.";
+        }
+        if (code === "auth/invalid-email") {
+          return "Please enter a valid email address.";
+        }
+        if (code === "auth/too-many-requests") {
+          return "Too many attempts. Please wait a minute and try again.";
+        }
+        if (code === "auth/unauthorized-domain") {
+          return "This domain is not yet authorized for Google Sign-In in Firebase Console. Use Email/Password or add this domain under Authentication -> Settings -> Authorized domains.";
+        }
+        if (code === "auth/operation-not-allowed") {
+          return "This sign-in method is not enabled in Firebase Authentication yet.";
+        }
+        if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+          return "Sign-in window was closed before completing. Please try again.";
+        }
+        if (code === "auth/account-exists-with-different-credential") {
+          return "An account already exists with this email using a different sign-in method.";
+        }
+        if (code === "auth/network-request-failed" || msg.includes("network") || msg.includes("offline") || msg.includes("failed to fetch")) {
+          return "Network offline. Check your internet connection or use Continue as Guest (Offline Only).";
+        }
+        if (msg.includes("auth_sdk_unavailable")) {
+          return "Authentication service is still loading or offline. Try again or continue as Guest.";
+        }
+        return "Unable to complete authentication right now. Please try again.";
+      }
+
+      function defaultPersonalization() {
+        return {
+          accent: "indigo",
+          density: "comfortable",
+          defaultBillMode: "gst",
+          defaultVoiceLang: "en-IN",
+          updatedAt: 0
+        };
+      }
+
+      function normalizePersonalization(raw) {
+        const base = defaultPersonalization();
+        if (!raw || typeof raw !== "object") return base;
+        const accent = VALID_ACCENTS.includes(raw.accent) ? raw.accent : base.accent;
+        const density = VALID_DENSITIES.includes(raw.density) ? raw.density : base.density;
+        const defaultBillMode = raw.defaultBillMode === "simple" ? "simple" : "gst";
+        const defaultVoiceLang = VALID_VOICE_LANGS.includes(raw.defaultVoiceLang) ? raw.defaultVoiceLang : base.defaultVoiceLang;
+        const updatedAt = Math.max(0, Number(raw.updatedAt) || 0);
+        return {
+          accent: accent,
+          density: density,
+          defaultBillMode: defaultBillMode,
+          defaultVoiceLang: defaultVoiceLang,
+          updatedAt: updatedAt
+        };
+      }
+
+      function mergePersonalization(localPrefs, remotePrefs) {
+        const loc = normalizePersonalization(localPrefs);
+        const rem = normalizePersonalization(remotePrefs);
+        if (rem.updatedAt > loc.updatedAt) return rem;
+        return loc;
+      }
+
+      let authSession = {
+        status: "signed_out", // "loading" | "signed_in" | "guest" | "signed_out"
+        uid: "",
+        email: "",
+        displayName: "",
+        photoURL: "",
+        emailVerified: false,
+        providerId: "",
+        isGuest: false
+      };
+      let authSyncStatus = "offline"; // "synced" | "syncing" | "offline"
+      let activePersonalization = defaultPersonalization();
+      let authUnsubscribe = null;
+      let userAccountWatchUnsub = null;
+      let userAccountPushTimer = null;
+      let isApplyingAccountSync = false;
+      let authBootResolved = false;
+      let profileTriggerEl = null;
+
+      function getActiveScopeKey() {
+        return getAccountScopeKey(authSession);
+      }
+
+      function getActiveDbLsKey() {
+        return getScopedStorageKey(LS, getActiveScopeKey());
+      }
+
+      function getActiveSyncLsKey() {
+        return getScopedStorageKey(SYNC_LS, getActiveScopeKey());
+      }
+
+      function getActivePrefsLsKey() {
+        return getScopedStorageKey(PREFS_LS, getActiveScopeKey());
+      }
+
+      function getActivePinLsKey() {
+        return getScopedStorageKey(PIN_LS, getActiveScopeKey());
+      }
+
+      function load() {
+        const scope = getActiveScopeKey();
+        if (!scope) {
+          return migrateToMultiBusiness(defaults());
+        }
+        try {
+          const raw = localStorage.getItem(getScopedStorageKey(LS, scope));
+          if (raw) {
+            return migrateToMultiBusiness(JSON.parse(raw));
+          }
+        } catch (e) {}
+        return migrateToMultiBusiness(defaults());
+      }
+
       let db = load();
       let syncState = null;
       let activeCryptoKey = null;
@@ -5928,6 +7492,7 @@
       let isSyncTickInFlight = false;
       let hasQueuedRemoteMeta = false;
       let queuedRemoteMeta = null;
+      let ownerPublishInFlight = null;
       let saveT = null;
       let previewMode = "a4"; // "a4" | "receipt"
       let activeTab = "invoice"; // "invoice" | "business" | "history"
@@ -6082,11 +7647,18 @@
       function flushPersist() {
         clearTimeout(saveT);
         syncRootToActiveBusiness(db);
+        const scope = getActiveScopeKey();
+        if (!scope) return;
         try {
-          localStorage.setItem(LS, JSON.stringify(db));
+          localStorage.setItem(getScopedStorageKey(LS, scope), JSON.stringify(db));
         } catch (e) {}
-        if (!isApplyingRemoteSync && typeof scheduleSyncPush === "function") {
-          scheduleSyncPush();
+        if (!isApplyingRemoteSync && !isApplyingAccountSync) {
+          if (typeof scheduleUserAccountPush === "function" && canUseCloudSync(authSession)) {
+            scheduleUserAccountPush();
+          }
+          if (typeof scheduleSyncPush === "function" && canUseCloudSync(authSession)) {
+            scheduleSyncPush();
+          }
         }
       }
 
@@ -6102,7 +7674,7 @@
         } else {
           if (typeof renderTodaySummary === "function") renderTodaySummary();
           if (typeof renderHistory === "function") renderHistory();
-          if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+          if (canUseCloudSync(authSession) && syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
             if (typeof startSyncPolling === "function") startSyncPolling();
             if (typeof getActiveSyncTransport === "function" && getActiveSyncTransport().kind === "rtdb-rest") {
               if (typeof pollSyncMetaTick === "function") pollSyncMetaTick();
@@ -6132,7 +7704,7 @@
 
       function blankInvoice(modeOverride) {
         const d = today();
-        const mode = modeOverride || (db.draft && db.draft.billMode) || "gst";
+        const mode = modeOverride || (activePersonalization && activePersonalization.defaultBillMode) || (db.draft && db.draft.billMode) || "gst";
         return {
           billMode: mode === "simple" ? "simple" : "gst",
           docType: "Tax Invoice",
@@ -6940,8 +8512,10 @@
       }
 
       function getStoredPinHash() {
+        const scope = getActiveScopeKey();
+        if (!scope) return "";
         try {
-          return localStorage.getItem(PIN_LS) || "";
+          return localStorage.getItem(getScopedStorageKey(PIN_LS, scope)) || "";
         } catch (e) {
           return "";
         }
@@ -7063,14 +8637,27 @@
         }).join("");
       }
 
+      function normalizeSixDigit(val) {
+        return String(val || "").replace(/\D+/g, "").slice(0, 6);
+      }
+
+      async function computeCodeBeaconHash(shopCode) {
+        const cleanCode = normalizeSixDigit(shopCode) || String(shopCode || "").trim();
+        return sha256Hex(`invoice-studio:code:${cleanCode}`);
+      }
+
       async function computeRoomHash(shopCode, syncPin) {
-        return sha256Hex(`${String(shopCode || "").trim()}:${String(syncPin || "").trim()}`);
+        const cleanCode = normalizeSixDigit(shopCode) || String(shopCode || "").trim();
+        const cleanPin = normalizeSixDigit(syncPin) || String(syncPin || "").trim();
+        return sha256Hex(`${cleanCode}:${cleanPin}`);
       }
 
       async function deriveSyncAesKey(shopCode, syncPin, saltBase64) {
         const c = getWebCryptoObj();
         if (!c || !c.subtle) throw new Error("HTTPS_REQUIRED");
-        const secret = `${String(shopCode || "").trim()}:${String(syncPin || "").trim()}`;
+        const cleanCode = normalizeSixDigit(shopCode) || String(shopCode || "").trim();
+        const cleanPin = normalizeSixDigit(syncPin) || String(syncPin || "").trim();
+        const secret = `${cleanCode}:${cleanPin}`;
         const saltBytes = base64ToUint8(saltBase64);
         if (saltBytes.length < 16) throw new Error("INVALID_SALT");
         const baseKey = await c.subtle.importKey(
@@ -7131,11 +8718,19 @@
         const iv = base64ToUint8(envelope.iv);
         if (iv.length !== 12) throw new Error("INVALID_IV");
         const cipherBytes = base64ToUint8(envelope.ciphertext);
-        const plainBuf = await c.subtle.decrypt(
-          { name: "AES-GCM", iv: iv },
-          cryptoKey,
-          cipherBytes
-        );
+        let plainBuf;
+        try {
+          plainBuf = await c.subtle.decrypt(
+            { name: "AES-GCM", iv: iv },
+            cryptoKey,
+            cipherBytes
+          );
+        } catch (err) {
+          const mismatch = new Error("PIN_MISMATCH");
+          mismatch.code = "sync/pin-mismatch";
+          mismatch.cause = err;
+          throw mismatch;
+        }
         const rawParsed = JSON.parse(new TextDecoder().decode(plainBuf));
         return sanitizeParsedJson(rawParsed);
       }
@@ -10456,6 +12051,7 @@
           ownSyncPin: generateSixDigitCode(),
           ownSyncSalt: generateSyncSaltBase64(),
           mode: "local", // "local" | "owner" | "pending" | "staff"
+          userPaused: false,
           requireApproval: true,
           lockNewDevices: false,
           connectedShopCode: "",
@@ -10474,26 +12070,34 @@
 
       function loadSyncState() {
         const base = createDefaultSyncState();
+        const scope = getActiveScopeKey();
+        if (!scope) return base;
+        const syncKey = getScopedStorageKey(SYNC_LS, scope);
         try {
-          const raw = localStorage.getItem(SYNC_LS);
+          const raw = localStorage.getItem(syncKey);
           if (raw) {
             const parsed = sanitizeParsedJson(JSON.parse(raw));
             if (parsed && typeof parsed === "object") {
               const allowedModes = new Set(["local", "owner", "pending", "staff"]);
+              const normOwnCode = normalizeSixDigit(parsed.ownShopCode);
+              const normOwnPin = normalizeSixDigit(parsed.ownSyncPin);
+              const normConnCode = normalizeSixDigit(parsed.connectedShopCode);
+              const normConnPin = normalizeSixDigit(parsed.connectedSyncPin);
               const merged = {
                 ...base,
                 deviceId: String(parsed.deviceId || base.deviceId),
                 deviceName: String(parsed.deviceName || base.deviceName).trim().slice(0, 40) || base.deviceName,
-                ownShopCode: isValidSixDigit(parsed.ownShopCode) ? String(parsed.ownShopCode) : base.ownShopCode,
-                ownSyncPin: isValidSixDigit(parsed.ownSyncPin) ? String(parsed.ownSyncPin) : base.ownSyncPin,
+                ownShopCode: isValidSixDigit(normOwnCode) ? normOwnCode : base.ownShopCode,
+                ownSyncPin: isValidSixDigit(normOwnPin) ? normOwnPin : base.ownSyncPin,
                 ownSyncSalt: (typeof parsed.ownSyncSalt === "string" && parsed.ownSyncSalt.length >= 16)
                   ? parsed.ownSyncSalt
                   : base.ownSyncSalt,
                 mode: allowedModes.has(parsed.mode) ? parsed.mode : "local",
+                userPaused: Boolean(parsed.userPaused),
                 requireApproval: parsed.requireApproval !== false,
                 lockNewDevices: Boolean(parsed.lockNewDevices),
-                connectedShopCode: isValidSixDigit(parsed.connectedShopCode) ? String(parsed.connectedShopCode) : "",
-                connectedSyncPin: isValidSixDigit(parsed.connectedSyncPin) ? String(parsed.connectedSyncPin) : "",
+                connectedShopCode: isValidSixDigit(normConnCode) ? normConnCode : "",
+                connectedSyncPin: isValidSixDigit(normConnPin) ? normConnPin : "",
                 connectedSyncSalt: typeof parsed.connectedSyncSalt === "string" ? parsed.connectedSyncSalt : "",
                 connectedRoomHash: typeof parsed.connectedRoomHash === "string" ? parsed.connectedRoomHash : "",
                 ownerDeviceId: typeof parsed.ownerDeviceId === "string" ? parsed.ownerDeviceId : "",
@@ -10505,22 +12109,23 @@
                 metaCache: parsed.metaCache && typeof parsed.metaCache === "object" ? parsed.metaCache : null
               };
               try {
-                localStorage.setItem(SYNC_LS, JSON.stringify(merged));
+                localStorage.setItem(syncKey, JSON.stringify(merged));
               } catch (e) {}
               return merged;
             }
           }
         } catch (e) {}
         try {
-          localStorage.setItem(SYNC_LS, JSON.stringify(base));
+          localStorage.setItem(syncKey, JSON.stringify(base));
         } catch (e) {}
         return base;
       }
 
       function saveSyncState() {
-        if (!syncState) return;
+        const scope = getActiveScopeKey();
+        if (!syncState || !scope) return;
         try {
-          localStorage.setItem(SYNC_LS, JSON.stringify(syncState));
+          localStorage.setItem(getScopedStorageKey(SYNC_LS, scope), JSON.stringify(syncState));
         } catch (e) {}
       }
 
@@ -10533,11 +12138,13 @@
         if (!hasWebCryptoSubtle()) {
           throw new Error("HTTPS_REQUIRED");
         }
-        const fp = `${shopCode}:${syncPin}:${saltBase64}`;
+        const cleanCode = normalizeSixDigit(shopCode) || String(shopCode || "").trim();
+        const cleanPin = normalizeSixDigit(syncPin) || String(syncPin || "").trim();
+        const fp = `${cleanCode}:${cleanPin}:${saltBase64}`;
         if (activeCryptoKey && activeCryptoKeyFingerprint === fp) {
           return activeCryptoKey;
         }
-        const derived = await deriveSyncAesKey(shopCode, syncPin, saltBase64);
+        const derived = await deriveSyncAesKey(cleanCode, cleanPin, saltBase64);
         activeCryptoKey = derived;
         activeCryptoKeyFingerprint = fp;
         return derived;
@@ -10583,6 +12190,9 @@
         if (!err) return "";
         const code = String(err.code || "").toLowerCase();
         const msg = String(err.message || err || "").toLowerCase();
+        if (msg === "pin_mismatch" || code === "sync/pin-mismatch") {
+          return "Incorrect PIN. Please check the 6-digit PIN on the Owner phone.";
+        }
         if (msg === "payload_too_large") {
           return "Shop data exceeds the cloud sync size limit. Remove large images or old backups.";
         }
@@ -10736,6 +12346,25 @@
         return syncRtdbOp("get", `shops/${roomHash}/meta`, undefined, "GET");
       }
 
+      async function cloudUpsertCodeBeacon(codeHash, ownerDeviceId) {
+        if (!hasActiveCloudSync() || !codeHash || !ownerDeviceId) return;
+        await syncRtdbOp(
+          "set",
+          `shops/${codeHash}/meta`,
+          {
+            ownerDeviceId: String(ownerDeviceId),
+            syncSalt: "presence",
+            updatedAt: Date.now()
+          },
+          "PUT"
+        );
+      }
+
+      async function cloudDeleteCodeBeacon(codeHash) {
+        if (!hasActiveCloudSync() || !codeHash) return;
+        await syncRtdbOp("remove", `shops/${codeHash}`, undefined, "DELETE");
+      }
+
       async function cloudCreateRoom(roomHash, metaObj, vaultEnvelope) {
         await syncRtdbOp("set", `shops/${roomHash}/meta`, metaObj, "PUT");
         await syncRtdbOp("set", `shops/${roomHash}/vault`, vaultEnvelope, "PUT");
@@ -10844,7 +12473,8 @@
           }
           syncRootToActiveBusiness(db);
           try {
-            localStorage.setItem(LS, JSON.stringify(db));
+            const scope = getActiveScopeKey();
+            if (scope) localStorage.setItem(getScopedStorageKey(LS, scope), JSON.stringify(db));
           } catch (e) {}
           renderBusinessSwitchers();
           if (activeTab === "business" || isUntouchedDraft(db.draft)) {
@@ -10876,6 +12506,7 @@
 
       function startSyncPolling() {
         stopSyncPolling();
+        if (!canUseCloudSync(authSession)) return;
         if (!syncState) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff" && syncState.mode !== "pending") return;
         if (!hasActiveCloudSync() || !syncState.connectedRoomHash) return;
@@ -10919,6 +12550,7 @@
       }
 
       function scheduleSyncPush() {
+        if (!canUseCloudSync(authSession)) return;
         if (!syncState) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff") return;
         if (isApplyingRemoteSync) return;
@@ -10942,7 +12574,8 @@
           db.draft = blankInvoice();
           syncRootToActiveBusiness(db);
           try {
-            localStorage.setItem(LS, JSON.stringify(db));
+            const scope = getActiveScopeKey();
+            if (scope) localStorage.setItem(getScopedStorageKey(LS, scope), JSON.stringify(db));
           } catch (e) {}
 
           const fresh = createDefaultSyncState();
@@ -10978,6 +12611,7 @@
       }
 
       async function pushEncryptedVault() {
+        if (!canUseCloudSync(authSession)) return;
         if (!syncState || isApplyingRemoteSync) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff") return;
         if (!hasActiveCloudSync() || !syncState.connectedRoomHash) return;
@@ -10995,6 +12629,8 @@
             }
           } else if (syncState.mode === "owner") {
             if (!meta || meta.ownerDeviceId !== syncState.deviceId || meta.syncSalt !== syncState.ownSyncSalt) {
+              // Room missing/stale on server — re-publish cleanly so Staff phones never hit an empty room
+              await enableOwnerLiveSync({ silent: true, preserveExisting: false });
               return;
             }
           }
@@ -11153,7 +12789,13 @@
           }
 
           if (syncState.mode === "owner") {
-            if (!meta || meta.ownerDeviceId !== syncState.deviceId || meta.syncSalt !== syncState.ownSyncSalt) {
+            if (!meta) {
+              if (!syncState.userPaused && hasActiveCloudSync() && hasWebCryptoSubtle()) {
+                ensureOwnerRoomPublished({ silent: true, preserveExisting: false });
+              }
+              return;
+            }
+            if (meta.ownerDeviceId !== syncState.deviceId || meta.syncSalt !== syncState.ownSyncSalt) {
               stopSyncPolling();
               clearActiveCryptoKey();
               syncState.mode = "local";
@@ -11221,75 +12863,153 @@
         }
       }
 
-      async function enableOwnerLiveSync() {
-        if (!syncState) return;
+      async function enableOwnerLiveSync(options) {
+        const opts = options || {};
+        const silent = Boolean(opts.silent);
+        const preserveExisting = Boolean(opts.preserveExisting);
+        if (!canUseCloudSync(authSession)) {
+          if (!silent) toast("Sign in to unlock Live Multi-Phone Sync");
+          return false;
+        }
+        if (!syncState) return false;
         if (!isOwnerOfSyncedShop(syncState)) {
-          toast("Owner permission required");
-          return;
+          if (!silent) toast("Owner permission required");
+          return false;
         }
         const transport = getActiveSyncTransport();
         if (!transport.ok) {
-          toast("Cloud Sync Server URL must use HTTPS (https://...)");
-          return;
+          if (!silent) toast("Cloud Sync Server URL must use HTTPS (https://...)");
+          return false;
         }
         if (!hasWebCryptoSubtle()) {
-          toast("Live E2E sync requires HTTPS");
-          return;
+          if (!silent) toast("Live E2E sync requires HTTPS");
+          return false;
+        }
+        if (ownerPublishInFlight) {
+          return ownerPublishInFlight;
         }
         setSyncStatusError("");
-        try {
-          const now = Date.now();
-          const roomHash = await computeRoomHash(syncState.ownShopCode, syncState.ownSyncPin);
-          const key = await getOrDeriveActiveCryptoKey(
-            syncState.ownShopCode,
-            syncState.ownSyncPin,
-            syncState.ownSyncSalt
-          );
-          const snap = buildSyncVaultSnapshot();
-          const envelope = await encryptVaultPayload(snap, key, 1, syncState.deviceId);
-          const metaObj = {
-            ownerDeviceId: syncState.deviceId,
-            syncSalt: syncState.ownSyncSalt,
-            requireApproval: Boolean(syncState.requireApproval),
-            lockNewDevices: Boolean(syncState.lockNewDevices),
-            vaultVersion: 1,
-            createdAt: now,
-            updatedAt: now,
-            devices: {
-              [syncState.deviceId]: {
-                name: syncState.deviceName || detectDefaultDeviceName(),
-                role: "owner",
-                joinedAt: now,
-                lastActive: now
-              }
-            },
-            pendingDevices: {},
-            revokedDevices: {}
-          };
-          await cloudCreateRoom(roomHash, metaObj, envelope);
+        ownerPublishInFlight = (async function () {
+          try {
+            const now = Date.now();
+            const code = normalizeSixDigit(syncState.ownShopCode);
+            const pin = normalizeSixDigit(syncState.ownSyncPin);
+            if (!isValidSixDigit(code) || !isValidSixDigit(pin)) {
+              return false;
+            }
+            syncState.ownShopCode = code;
+            syncState.ownSyncPin = pin;
+            const roomHash = await computeRoomHash(code, pin);
+            const codeHash = await computeCodeBeaconHash(code);
 
-          syncState.mode = "owner";
-          syncState.ownerDeviceId = syncState.deviceId;
-          syncState.connectedShopCode = syncState.ownShopCode;
-          syncState.connectedSyncPin = syncState.ownSyncPin;
-          syncState.connectedSyncSalt = syncState.ownSyncSalt;
-          syncState.connectedRoomHash = roomHash;
-          syncState.localVaultVersion = 1;
-          syncState.lastHeartbeatAt = now;
-          syncState.metaCache = metaObj;
+            // If preserving an existing live room owned by this device, keep approved/pending devices intact
+            if (preserveExisting) {
+              const existingMeta = await cloudGetMeta(roomHash);
+              if (
+                existingMeta &&
+                existingMeta.ownerDeviceId === syncState.deviceId &&
+                existingMeta.syncSalt === syncState.ownSyncSalt
+              ) {
+                await cloudUpsertCodeBeacon(codeHash, syncState.deviceId).catch(function () {});
+                syncState.mode = "owner";
+                syncState.userPaused = false;
+                syncState.ownerDeviceId = syncState.deviceId;
+                syncState.connectedShopCode = code;
+                syncState.connectedSyncPin = pin;
+                syncState.connectedSyncSalt = syncState.ownSyncSalt;
+                syncState.connectedRoomHash = roomHash;
+                syncState.metaCache = existingMeta;
+                saveSyncState();
+                renderSyncUI();
+                renderBusinessSwitchers();
+                if (!syncRealtimeUnsub && !syncPollTimer) {
+                  startSyncPolling();
+                }
+                return true;
+              }
+            }
+
+            const key = await getOrDeriveActiveCryptoKey(code, pin, syncState.ownSyncSalt);
+            const snap = buildSyncVaultSnapshot();
+            const nextVer = Math.max(1, (parseInt(syncState.localVaultVersion, 10) || 0) + (preserveExisting ? 0 : 1));
+            const envelope = await encryptVaultPayload(snap, key, nextVer, syncState.deviceId);
+            const existingDevices = (syncState.metaCache && syncState.metaCache.devices && typeof syncState.metaCache.devices === "object")
+              ? clone(syncState.metaCache.devices)
+              : {};
+            existingDevices[syncState.deviceId] = {
+              name: syncState.deviceName || detectDefaultDeviceName(),
+              role: "owner",
+              joinedAt: (existingDevices[syncState.deviceId] && existingDevices[syncState.deviceId].joinedAt) || now,
+              lastActive: now
+            };
+            const metaObj = {
+              ownerDeviceId: syncState.deviceId,
+              syncSalt: syncState.ownSyncSalt,
+              requireApproval: Boolean(syncState.requireApproval),
+              lockNewDevices: Boolean(syncState.lockNewDevices),
+              vaultVersion: nextVer,
+              createdAt: (syncState.metaCache && syncState.metaCache.createdAt) || now,
+              updatedAt: now,
+              devices: existingDevices,
+              pendingDevices: (syncState.metaCache && syncState.metaCache.pendingDevices) || {},
+              revokedDevices: (syncState.metaCache && syncState.metaCache.revokedDevices) || {}
+            };
+            await cloudCreateRoom(roomHash, metaObj, envelope);
+            await cloudUpsertCodeBeacon(codeHash, syncState.deviceId).catch(function () {});
+
+            syncState.mode = "owner";
+            syncState.userPaused = false;
+            syncState.ownerDeviceId = syncState.deviceId;
+            syncState.connectedShopCode = code;
+            syncState.connectedSyncPin = pin;
+            syncState.connectedSyncSalt = syncState.ownSyncSalt;
+            syncState.connectedRoomHash = roomHash;
+            syncState.localVaultVersion = nextVer;
+            syncState.lastHeartbeatAt = now;
+            syncState.metaCache = metaObj;
+            saveSyncState();
+            renderSyncUI();
+            renderBusinessSwitchers();
+            startSyncPolling();
+            if (!silent) {
+              toast(`Live Sync started · Shop #${code}`);
+            }
+            return true;
+          } catch (err) {
+            const friendly = classifySyncError(err);
+            setSyncStatusError(friendly);
+            if (!silent) {
+              toast(friendly || "Could not start live sync. Offline billing continues normally.");
+            }
+            return false;
+          } finally {
+            ownerPublishInFlight = null;
+          }
+        })();
+        return ownerPublishInFlight;
+      }
+
+      function ensureOwnerRoomPublished(options) {
+        const opts = options || {};
+        if (!canUseCloudSync(authSession)) return Promise.resolve(false);
+        if (!syncState || !isOwnerOfSyncedShop(syncState)) return Promise.resolve(false);
+        if (syncState.userPaused && !opts.forceResume) return Promise.resolve(false);
+        if (!hasActiveCloudSync() || !hasWebCryptoSubtle()) return Promise.resolve(false);
+        if (opts.forceResume) {
+          syncState.userPaused = false;
           saveSyncState();
-          renderSyncUI();
-          renderBusinessSwitchers();
-          startSyncPolling();
-          toast(`Live Sync started · Shop #${syncState.ownShopCode}`);
-        } catch (err) {
-          const friendly = classifySyncError(err);
-          setSyncStatusError(friendly);
-          toast(friendly || "Could not start live sync. Offline billing continues normally.");
         }
+        return enableOwnerLiveSync({
+          silent: opts.silent !== false,
+          preserveExisting: opts.preserveExisting !== false
+        });
       }
 
       async function connectToRemoteShop() {
+        if (!canUseCloudSync(authSession)) {
+          toast("Sign in to unlock Live Multi-Phone Sync");
+          return;
+        }
         if (!syncState) return;
         const remSec = getConnectLockoutRemainingSec(syncState);
         if (remSec > 0) {
@@ -11299,8 +13019,8 @@
         }
         const codeEl = document.getElementById("syncJoinCode");
         const pinEl = document.getElementById("syncJoinPin");
-        const code = String(codeEl ? codeEl.value : "").replace(/\D+/g, "").trim();
-        const pin = String(pinEl ? pinEl.value : "").replace(/\D+/g, "").trim();
+        const code = normalizeSixDigit(codeEl ? codeEl.value : "");
+        const pin = normalizeSixDigit(pinEl ? pinEl.value : "");
 
         const transport = getActiveSyncTransport();
         if (!transport.ok) {
@@ -11311,7 +13031,7 @@
           toast("Enter a valid 6-digit Shop Code and 6-digit PIN");
           return;
         }
-        if (syncState.mode === "owner" && code === syncState.ownShopCode) {
+        if (syncState.mode === "owner" && code === normalizeSixDigit(syncState.ownShopCode)) {
           toast("You are already hosting this Shop Code");
           return;
         }
@@ -11325,13 +13045,26 @@
           const roomHash = await computeRoomHash(code, pin);
           const meta = await cloudGetMeta(roomHash);
           if (!meta || !meta.ownerDeviceId || !meta.syncSalt) {
-            const res = recordFailedConnectAttempt(syncState);
-            saveSyncState();
-            updateLockoutCountdownUI();
-            if (res.locked) {
-              toast(`Locked: ${res.remainingSec}s — Too many failed attempts.`);
+            // Distinguish clearly between "Shop Code not online yet" vs "Shop Code online, wrong 6-digit PIN"
+            const codeHash = await computeCodeBeaconHash(code);
+            const beacon = await cloudGetMeta(codeHash);
+            if (beacon && beacon.ownerDeviceId) {
+              const res = recordFailedConnectAttempt(syncState);
+              saveSyncState();
+              updateLockoutCountdownUI();
+              if (res.locked) {
+                const lockMsg = `Locked: ${res.remainingSec}s — Too many failed attempts.`;
+                setSyncStatusError(lockMsg);
+                toast(lockMsg);
+              } else {
+                const pinMsg = `Incorrect PIN. Please check the 6-digit PIN on the Owner phone. (${res.attempts}/${SYNC_LOCKOUT_MAX_ATTEMPTS})`;
+                setSyncStatusError(pinMsg);
+                toast(pinMsg);
+              }
             } else {
-              toast(`Invalid Shop Code or PIN (${res.attempts}/${SYNC_LOCKOUT_MAX_ATTEMPTS})`);
+              const notFoundMsg = "Shop code not found online yet. Open Settings -> Live Sync on the Owner phone and try again.";
+              setSyncStatusError(notFoundMsg);
+              toast(notFoundMsg);
             }
             return;
           }
@@ -11352,8 +13085,44 @@
           syncState.lockoutUntil = 0;
           updateLockoutCountdownUI();
 
+          // If this device had auto-published its own unused single-device room, clean it up before joining Owner's shop
+          const prevOwnRoomHash = (syncState.mode === "owner" && syncState.connectedRoomHash) ? syncState.connectedRoomHash : "";
+          const prevOwnCode = (syncState.mode === "owner" && syncState.ownShopCode) ? normalizeSixDigit(syncState.ownShopCode) : "";
+          const prevOwnDevices = (syncState.metaCache && syncState.metaCache.devices) ? Object.keys(syncState.metaCache.devices) : [];
+          const hadUnusedOwnRoom = Boolean(
+            prevOwnRoomHash &&
+            prevOwnRoomHash !== roomHash &&
+            prevOwnDevices.every(function (id) { return id === syncState.deviceId; })
+          );
+          if (syncState.mode === "owner") {
+            stopSyncPolling();
+            clearTimeout(syncPushTimer);
+            clearActiveCryptoKey();
+          }
+
           const now = Date.now();
           if (alreadyApproved || meta.requireApproval === false) {
+            const key = await getOrDeriveActiveCryptoKey(code, pin, meta.syncSalt);
+            const remoteVault = await cloudGetVault(roomHash);
+            if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
+              try {
+                const decrypted = await decryptVaultPayload(remoteVault, key);
+                applyMergedRemoteStore(decrypted);
+              } catch (decErr) {
+                if (decErr && (decErr.message === "PIN_MISMATCH" || decErr.code === "sync/pin-mismatch")) {
+                  const res = recordFailedConnectAttempt(syncState);
+                  saveSyncState();
+                  updateLockoutCountdownUI();
+                  const pinMsg = res.locked
+                    ? `Locked: ${res.remainingSec}s — Too many failed attempts.`
+                    : `Incorrect PIN. Please check the 6-digit PIN on the Owner phone. (${res.attempts}/${SYNC_LOCKOUT_MAX_ATTEMPTS})`;
+                  setSyncStatusError(pinMsg);
+                  toast(pinMsg);
+                  return;
+                }
+                throw decErr;
+              }
+            }
             if (!alreadyApproved) {
               await cloudUpsertOwnDevice(roomHash, syncState.deviceId, {
                 name: syncState.deviceName || detectDefaultDeviceName(),
@@ -11361,12 +13130,6 @@
                 joinedAt: now,
                 lastActive: now
               });
-            }
-            const key = await getOrDeriveActiveCryptoKey(code, pin, meta.syncSalt);
-            const remoteVault = await cloudGetVault(roomHash);
-            if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
-              const decrypted = await decryptVaultPayload(remoteVault, key);
-              applyMergedRemoteStore(decrypted);
             }
             if (!meta.devices) meta.devices = {};
             meta.devices[syncState.deviceId] = {
@@ -11376,6 +13139,7 @@
               lastActive: now
             };
             syncState.mode = "staff";
+            syncState.userPaused = false;
             syncState.connectedShopCode = code;
             syncState.connectedSyncPin = pin;
             syncState.connectedSyncSalt = String(meta.syncSalt || "");
@@ -11399,6 +13163,7 @@
               requestedAt: now
             });
             syncState.mode = "pending";
+            syncState.userPaused = false;
             syncState.connectedShopCode = code;
             syncState.connectedSyncPin = pin;
             syncState.connectedSyncSalt = String(meta.syncSalt || "");
@@ -11413,6 +13178,15 @@
             renderBusinessSwitchers();
             startSyncPolling();
             toast("Waiting for Owner Approval…");
+          }
+
+          if (hadUnusedOwnRoom) {
+            cloudDeleteRoom(prevOwnRoomHash).catch(function () {});
+            if (prevOwnCode) {
+              computeCodeBeaconHash(prevOwnCode)
+                .then(function (oldCodeHash) { return cloudDeleteCodeBeacon(oldCodeHash); })
+                .catch(function () {});
+            }
           }
         } catch (err) {
           const friendly = classifySyncError(err);
@@ -11526,17 +13300,23 @@
           toast("Owner permission required");
           return;
         }
-        const wasHosting = syncState.mode === "owner";
         const oldRoomHash = syncState.connectedRoomHash;
+        const oldShopCode = normalizeSixDigit(syncState.ownShopCode);
         stopSyncPolling();
         clearTimeout(syncPushTimer);
         clearActiveCryptoKey();
         syncPinVisible = false;
 
-        if (wasHosting && oldRoomHash && hasActiveCloudSync()) {
-          try {
-            await cloudDeleteRoom(oldRoomHash);
-          } catch (e) {}
+        if (hasActiveCloudSync()) {
+          if (oldRoomHash) {
+            try { await cloudDeleteRoom(oldRoomHash); } catch (e) {}
+          }
+          if (oldShopCode) {
+            try {
+              const oldCodeHash = await computeCodeBeaconHash(oldShopCode);
+              await cloudDeleteCodeBeacon(oldCodeHash);
+            } catch (e) {}
+          }
         }
 
         syncState.ownShopCode = generateSixDigitCode();
@@ -11549,15 +13329,18 @@
         syncState.localVaultVersion = 0;
         syncState.metaCache = null;
         syncState.mode = "local";
+        syncState.userPaused = false;
         saveSyncState();
         renderSyncUI();
 
-        if (wasHosting && hasActiveCloudSync() && hasWebCryptoSubtle()) {
-          await enableOwnerLiveSync();
-          toast("Rotated Shop Code, PIN & encryption key (old devices revoked)");
-        } else {
-          toast("Generated new Shop Code & rotated PIN");
+        if (hasActiveCloudSync() && hasWebCryptoSubtle()) {
+          const published = await enableOwnerLiveSync({ silent: true, preserveExisting: false });
+          if (published) {
+            toast("Rotated Shop Code, PIN & encryption key (old devices revoked)");
+            return;
+          }
         }
+        toast("Generated new Shop Code & rotated PIN");
       }
 
       async function disconnectCurrentShop() {
@@ -11596,6 +13379,7 @@
           clearTimeout(syncPushTimer);
           clearActiveCryptoKey();
           syncState.mode = "local";
+          syncState.userPaused = true;
           syncState.connectedShopCode = "";
           syncState.connectedSyncPin = "";
           syncState.connectedSyncSalt = "";
@@ -11652,6 +13436,12 @@
       }
 
       function renderSyncUI() {
+        const syncSecEl = document.getElementById("settingsSyncSec");
+        const guestCardEl = document.getElementById("settingsSyncGuestCard");
+        const unlocked = canUseCloudSync(authSession);
+        if (syncSecEl) syncSecEl.hidden = !unlocked;
+        if (guestCardEl) guestCardEl.hidden = unlocked;
+        if (!unlocked) return;
         if (!syncState) return;
         const badge = document.getElementById("syncStatusBadge");
         const btnDisc = document.getElementById("btnSyncDisconnect");
@@ -11795,9 +13585,10 @@
           }).join("");
         }
 
-        // Connect to Another Phone's Shop card (shown when Local Only)
+        // Connect to Another Phone's Shop card (shown when Local Only OR solo owner before any staff device joins)
+        const otherDevicesCount = devIds.filter(function (id) { return id !== syncState.deviceId; }).length;
         if (connectCard) {
-          connectCard.hidden = mode !== "local";
+          connectCard.hidden = mode === "staff" || mode === "pending" || (mode === "owner" && otherDevicesCount > 0);
         }
 
         // Collapsible Cloud Sync Server Setup (Optional) indicator
@@ -12078,8 +13869,12 @@
             if (errEl) errEl.textContent = "PINs do not match. Try again.";
             return;
           }
-          try { localStorage.setItem(PIN_LS, hashPin(newVal)); } catch (e) {}
+          try {
+            const pinKey = getActivePinLsKey();
+            if (pinKey) localStorage.setItem(pinKey, hashPin(newVal));
+          } catch (e) {}
           closePinActionPanel();
+          if (typeof renderProfileUI === "function") renderProfileUI();
           toast("App Lock PIN enabled");
         } else if (pinPanelMode === "change") {
           if (!verifyAppPin(curVal, stored)) {
@@ -12094,16 +13889,24 @@
             if (errEl) errEl.textContent = "New PINs do not match.";
             return;
           }
-          try { localStorage.setItem(PIN_LS, hashPin(newVal)); } catch (e) {}
+          try {
+            const pinKey = getActivePinLsKey();
+            if (pinKey) localStorage.setItem(pinKey, hashPin(newVal));
+          } catch (e) {}
           closePinActionPanel();
+          if (typeof renderProfileUI === "function") renderProfileUI();
           toast("App Lock PIN updated");
         } else if (pinPanelMode === "disable") {
           if (!verifyAppPin(curVal, stored)) {
             if (errEl) errEl.textContent = "Incorrect PIN. Lock remains enabled.";
             return;
           }
-          try { localStorage.removeItem(PIN_LS); } catch (e) {}
+          try {
+            const pinKey = getActivePinLsKey();
+            if (pinKey) localStorage.removeItem(pinKey);
+          } catch (e) {}
           closePinActionPanel();
+          if (typeof renderProfileUI === "function") renderProfileUI();
           toast("App Lock turned off");
         }
       }
@@ -12449,6 +14252,7 @@
         }
         const topBtn = document.getElementById("btnThemeTop");
         const topLbl = document.getElementById("themeTopLabel");
+        const authThemeLbl = document.getElementById("authThemeLabel");
         const settingsToggle = document.getElementById("settingsThemeToggle");
         const metaTheme = document.getElementById("metaThemeColor");
         if (topBtn) {
@@ -12456,12 +14260,13 @@
           topBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
         }
         if (topLbl) topLbl.textContent = isDark ? "Light" : "Dark";
+        if (authThemeLbl) authThemeLbl.textContent = isDark ? "Light" : "Dark";
         if (settingsToggle) settingsToggle.checked = isDark;
         if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0f1115" : "#18181b");
 
         if (persistChange !== false) {
           try { localStorage.setItem(THEME_LS, mode); } catch (e) {}
-          if (db && db.seller) {
+          if (db && db.seller && getActiveScopeKey()) {
             db.seller.theme = mode;
             persist();
           }
@@ -12551,6 +14356,10 @@
         if (typeof renderSyncUI === "function") renderSyncUI();
         modal.hidden = false;
         document.body.classList.add("modal-open");
+        // Ensure Owner's room is published/fresh as soon as Settings -> Live Sync is opened
+        if (typeof ensureOwnerRoomPublished === "function") {
+          ensureOwnerRoomPublished({ silent: true, preserveExisting: true });
+        }
         const closeBtn = document.getElementById("btnCloseSettings");
         if (scrollToId) {
           const target = document.getElementById(scrollToId);
@@ -13696,8 +15505,10 @@
           btnCopyShopCode.addEventListener("click", function () {
             if (!syncState || !isOwnerOfSyncedShop(syncState)) return;
             // Strictly copy ONLY the 6-digit Shop Code — NEVER copy the raw Sync PIN!
-            const codeOnly = String(syncState.ownShopCode || "");
+            const codeOnly = normalizeSixDigit(syncState.ownShopCode);
             if (!codeOnly) return;
+            // Immediately ensure Owner's room is published online when Copy Code is tapped
+            ensureOwnerRoomPublished({ silent: true, preserveExisting: true, forceResume: true });
             if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
               navigator.clipboard.writeText(codeOnly).then(function () {
                 toast("Copied 6-digit Shop Code (share PIN verbally)");
@@ -13861,7 +15672,9 @@
             setSyncStatusError("");
             renderSyncUI();
             stopSyncPolling();
-            if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+            if (syncState && syncState.mode === "owner") {
+              ensureOwnerRoomPublished({ silent: true, preserveExisting: true });
+            } else if (syncState && (syncState.mode === "staff" || syncState.mode === "pending")) {
               startSyncPolling();
               pollSyncMetaTick();
             }
@@ -13879,7 +15692,9 @@
             setSyncStatusError("");
             renderSyncUI();
             stopSyncPolling();
-            if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+            if (syncState && syncState.mode === "owner") {
+              ensureOwnerRoomPublished({ silent: true, preserveExisting: true });
+            } else if (syncState && (syncState.mode === "staff" || syncState.mode === "pending")) {
               startSyncPolling();
             }
             toast("Reset to built-in Default Server (App Check)");
@@ -13892,7 +15707,11 @@
           if (t.kind === "rtdb-sdk" && syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
             if (ok) {
               setSyncStatusError("");
-              startSyncPolling();
+              if (syncState.mode === "owner") {
+                ensureOwnerRoomPublished({ silent: true, preserveExisting: true });
+              } else {
+                startSyncPolling();
+              }
             } else {
               setSyncStatusError(classifySyncError(new Error("SDK_UNAVAILABLE")));
             }
@@ -13903,6 +15722,1062 @@
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(fit);
         }
+
+        wireAuthAndProfileEvents();
+      }
+
+      // ---- Personalization, Account Cloud Sync (users/<uid>), Auth Gate & Profile Modal ----
+
+      function getAuthSdk() {
+        return typeof window !== "undefined" ? (window.__INVOICE_STUDIO_AUTH_SDK__ || null) : null;
+      }
+
+      function loadPersonalization() {
+        const scope = getActiveScopeKey();
+        if (!scope) return defaultPersonalization();
+        try {
+          const raw = localStorage.getItem(getScopedStorageKey(PREFS_LS, scope));
+          if (raw) return normalizePersonalization(JSON.parse(raw));
+        } catch (e) {}
+        return defaultPersonalization();
+      }
+
+      function savePersonalizationLocal(prefs) {
+        const scope = getActiveScopeKey();
+        if (!scope) return;
+        try {
+          localStorage.setItem(getScopedStorageKey(PREFS_LS, scope), JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function applyPersonalization(prefs, opts) {
+        const options = opts || {};
+        const norm = normalizePersonalization(prefs);
+        activePersonalization = norm;
+        if (document.documentElement) {
+          document.documentElement.setAttribute("data-accent", norm.accent);
+          document.documentElement.setAttribute("data-density", norm.density);
+        }
+        const voiceEl = document.getElementById("voiceLang");
+        if (voiceEl && voiceEl.value !== norm.defaultVoiceLang) {
+          voiceEl.value = norm.defaultVoiceLang;
+        }
+        if (options.applyBillModeToDraft && db && db.draft && isUntouchedDraft(db.draft) && db.draft.billMode !== norm.defaultBillMode) {
+          db.draft.billMode = norm.defaultBillMode;
+          syncBillModeUI();
+          renderPreviews();
+        }
+        if (options.persist !== false) {
+          savePersonalizationLocal(norm);
+          if (options.syncRemote !== false && canUseCloudSync(authSession) && !isApplyingAccountSync) {
+            scheduleUserAccountPush();
+          }
+        }
+        renderPersonalizationControls();
+      }
+
+      function renderPersonalizationControls() {
+        const p = activePersonalization || defaultPersonalization();
+        document.querySelectorAll("[data-accent-pick]").forEach(function (btn) {
+          const on = btn.dataset.accentPick === p.accent;
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-density-pick]").forEach(function (btn) {
+          const on = btn.dataset.densityPick === p.density;
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-billpref-pick]").forEach(function (btn) {
+          const on = btn.dataset.billprefPick === p.defaultBillMode;
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-voicepref-pick]").forEach(function (btn) {
+          const on = btn.dataset.voiceprefPick === p.defaultVoiceLang;
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function setAvatarVisual(wrapEl, imgEl, initEl, photoUrl, initials, isGuest) {
+        if (!wrapEl) return;
+        wrapEl.classList.toggle("is-guest", Boolean(isGuest));
+        const safeUrl = !isGuest ? sanitizeSafePhotoUrl(photoUrl) : "";
+        if (imgEl && safeUrl) {
+          imgEl.onerror = function () {
+            imgEl.hidden = true;
+            if (initEl) {
+              initEl.textContent = initials;
+              initEl.hidden = false;
+            }
+          };
+          imgEl.src = safeUrl;
+          imgEl.hidden = false;
+          if (initEl) initEl.hidden = true;
+        } else {
+          if (imgEl) {
+            imgEl.hidden = true;
+            imgEl.removeAttribute("src");
+          }
+          if (initEl) {
+            initEl.textContent = initials;
+            initEl.hidden = false;
+          }
+        }
+      }
+
+      function renderProfileUI() {
+        const isSignedIn = canUseCloudSync(authSession);
+        const isGuest = authSession.status === "guest";
+        const displayName = isSignedIn
+          ? (String(authSession.displayName || "").trim() || String(authSession.email || "").split("@")[0] || "Invoice Studio User")
+          : "Guest User";
+        const initials = getInitialsFromProfile(authSession.displayName, authSession.email, !isSignedIn);
+
+        // Topbar avatar button
+        setAvatarVisual(
+          document.getElementById("topProfileAvatar"),
+          document.getElementById("topProfilePhoto"),
+          document.getElementById("topProfileInitials"),
+          authSession.photoURL,
+          initials,
+          !isSignedIn
+        );
+        const topLbl = document.getElementById("topProfileLabel");
+        if (topLbl) {
+          topLbl.textContent = isSignedIn ? displayName.split(/\s+/)[0] : "Guest";
+        }
+
+        // Modal account card
+        setAvatarVisual(
+          document.getElementById("profileModalAvatar"),
+          document.getElementById("profileModalPhoto"),
+          document.getElementById("profileModalInitials"),
+          authSession.photoURL,
+          initials,
+          !isSignedIn
+        );
+        const nameDisp = document.getElementById("profileNameDisplay");
+        const emailDisp = document.getElementById("profileEmailDisplay");
+        const providerTxt = document.getElementById("profileProviderText");
+        const syncTxt = document.getElementById("profileSyncStatusText");
+        const verifySep = document.getElementById("profileVerifySep");
+        const verifyTxt = document.getElementById("profileVerifyText");
+        const btnResend = document.getElementById("btnProfileResendVerify");
+        const editNameRow = document.getElementById("profileEditNameRow");
+        const editNameInput = document.getElementById("profileDisplayNameInput");
+        const guestBox = document.getElementById("profileGuestUpgradeBox");
+        const pwResetRow = document.getElementById("profilePasswordResetRow");
+        const pinStatusTxt = document.getElementById("profilePinStatusText");
+        const btnSignOut = document.getElementById("btnProfileSignOut");
+
+        if (nameDisp) nameDisp.textContent = displayName;
+        if (emailDisp) emailDisp.textContent = isSignedIn ? (authSession.email || "Signed-in account") : "Offline Guest Session";
+
+        if (providerTxt) {
+          if (!isSignedIn) {
+            providerTxt.textContent = "Guest Mode";
+          } else if (authSession.providerId === "google.com") {
+            providerTxt.textContent = "Google Account";
+          } else {
+            providerTxt.textContent = "Email Account";
+          }
+        }
+
+        if (syncTxt) {
+          syncTxt.className = "";
+          if (!isSignedIn) {
+            syncTxt.textContent = "Offline Only";
+          } else if (authSyncStatus === "synced") {
+            syncTxt.textContent = "Cloud Synced";
+            syncTxt.className = "profile-sync-ok";
+          } else if (authSyncStatus === "syncing") {
+            syncTxt.textContent = "Syncing…";
+          } else {
+            syncTxt.textContent = "Offline (Local Saved)";
+            syncTxt.className = "profile-sync-warn";
+          }
+        }
+
+        const isEmailAccount = isSignedIn && authSession.providerId !== "google.com";
+        if (verifySep) verifySep.hidden = !isSignedIn;
+        if (verifyTxt) {
+          verifyTxt.hidden = !isSignedIn;
+          verifyTxt.textContent = authSession.emailVerified ? "Verified" : "Unverified";
+          verifyTxt.className = authSession.emailVerified ? "profile-sync-ok" : "profile-sync-warn";
+        }
+        if (btnResend) {
+          btnResend.hidden = !(isEmailAccount && !authSession.emailVerified);
+        }
+        if (editNameRow) editNameRow.hidden = !isSignedIn;
+        if (editNameInput && document.activeElement !== editNameInput) {
+          editNameInput.value = isSignedIn ? (authSession.displayName || "") : "";
+        }
+        if (guestBox) guestBox.hidden = !isGuest;
+        if (pwResetRow) pwResetRow.hidden = !isEmailAccount;
+        if (pinStatusTxt) {
+          pinStatusTxt.textContent = isAppLockEnabled() ? "Enabled on this device" : "Not enabled on this device";
+        }
+        if (btnSignOut) {
+          btnSignOut.textContent = isSignedIn ? "Sign Out" : "Exit Guest Mode / Sign In";
+        }
+
+        renderPersonalizationControls();
+      }
+
+      function openProfileModal() {
+        const modal = document.getElementById("profileModal");
+        if (!modal) return;
+        profileTriggerEl = document.activeElement;
+        renderProfileUI();
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
+        const closeBtn = document.getElementById("btnCloseProfile");
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeProfileModal() {
+        const modal = document.getElementById("profileModal");
+        if (!modal || modal.hidden) return;
+        modal.hidden = true;
+        const settingsModal = document.getElementById("settingsModal");
+        const exportModal = document.getElementById("exportCsvModal");
+        if ((!settingsModal || settingsModal.hidden) && (!exportModal || exportModal.hidden)) {
+          document.body.classList.remove("modal-open");
+        }
+        if (profileTriggerEl && typeof profileTriggerEl.focus === "function") {
+          profileTriggerEl.focus();
+        }
+        profileTriggerEl = null;
+      }
+
+      // ---- Per-Account Cloud Sync (users/<uid>/workspace) ----
+
+      function stopUserAccountSync() {
+        clearTimeout(userAccountPushTimer);
+        userAccountPushTimer = null;
+        if (typeof userAccountWatchUnsub === "function") {
+          try { userAccountWatchUnsub(); } catch (e) {}
+          userAccountWatchUnsub = null;
+        }
+      }
+
+      function buildAccountWorkspacePayload() {
+        syncRootToActiveBusiness(db);
+        const cleanStore = clone(db);
+        delete cleanStore.draft;
+        return {
+          store: cleanStore,
+          personalization: normalizePersonalization(activePersonalization),
+          profile: {
+            displayName: String(authSession.displayName || "").trim(),
+            updatedAt: Date.now()
+          },
+          updatedAt: Date.now(),
+          updatedByDevice: (syncState && syncState.deviceId) || "",
+          appVersion: APP_VERSION
+        };
+      }
+
+      function applyRemoteAccountWorkspace(rawPayload, expectedUid) {
+        if (!canUseCloudSync(authSession) || authSession.uid !== expectedUid) return false;
+        if (!rawPayload || typeof rawPayload !== "object") return false;
+        const clean = sanitizeParsedJson(rawPayload);
+        if (!clean || typeof clean !== "object") return false;
+
+        let changed = false;
+        isApplyingAccountSync = true;
+        try {
+          if (clean.store && typeof clean.store === "object") {
+            const validated = validateSyncedStoreShape(clean.store);
+            if (validated) {
+              syncRootToActiveBusiness(db);
+              db = mergeShopData(db, validated);
+              if (!db.draft) {
+                db.draft = blankInvoice();
+              } else {
+                db.draft = normalizeInvoice(db.draft, db.seller.defGst ?? 18);
+              }
+              syncRootToActiveBusiness(db);
+              try {
+                const scope = getActiveScopeKey();
+                if (scope) localStorage.setItem(getScopedStorageKey(LS, scope), JSON.stringify(db));
+              } catch (e) {}
+              changed = true;
+            }
+          }
+          if (clean.personalization && typeof clean.personalization === "object") {
+            const mergedPrefs = mergePersonalization(activePersonalization, clean.personalization);
+            if (JSON.stringify(mergedPrefs) !== JSON.stringify(activePersonalization)) {
+              applyPersonalization(mergedPrefs, { persist: true, syncRemote: false, applyBillModeToDraft: true });
+            }
+          }
+          if (clean.profile && typeof clean.profile.displayName === "string" && clean.profile.displayName.trim() && !authSession.displayName) {
+            authSession.displayName = clean.profile.displayName.trim();
+            renderProfileUI();
+          }
+          if (changed) {
+            renderBusinessSwitchers();
+            if (activeTab === "business" || isUntouchedDraft(db.draft)) {
+              fillForm();
+            }
+            renderCatalogPicker();
+            renderCatalogManage();
+            renderClientSelect();
+            renderHistory();
+            renderTodaySummary();
+            renderPreviews();
+          }
+          return changed;
+        } finally {
+          isApplyingAccountSync = false;
+        }
+      }
+
+      async function pushUserAccountWorkspace(uid) {
+        if (!canUseCloudSync(authSession) || authSession.uid !== uid) return;
+        const sdk = getDefaultRtdbSdk();
+        if (!sdk || !sdk.isReady || typeof sdk.setPath !== "function") {
+          authSyncStatus = "offline";
+          renderProfileUI();
+          return;
+        }
+        try {
+          authSyncStatus = "syncing";
+          renderProfileUI();
+          const payload = buildAccountWorkspacePayload();
+          await sdk.setPath(`users/${sanitizeScopeSegment(uid)}/workspace`, payload);
+          if (authSession.uid === uid) {
+            authSyncStatus = "synced";
+            renderProfileUI();
+          }
+        } catch (err) {
+          if (authSession.uid === uid) {
+            authSyncStatus = "offline";
+            renderProfileUI();
+          }
+        }
+      }
+
+      function scheduleUserAccountPush() {
+        if (!canUseCloudSync(authSession) || isApplyingAccountSync) return;
+        const targetUid = authSession.uid;
+        clearTimeout(userAccountPushTimer);
+        userAccountPushTimer = setTimeout(function () {
+          pushUserAccountWorkspace(targetUid);
+        }, 650);
+      }
+
+      async function startUserAccountSync(uid) {
+        stopUserAccountSync();
+        if (!canUseCloudSync(authSession) || authSession.uid !== uid) return;
+        const sdk = getDefaultRtdbSdk();
+        if (!sdk || !sdk.isReady || typeof sdk.getPath !== "function") {
+          authSyncStatus = "offline";
+          renderProfileUI();
+          return;
+        }
+        const safeUid = sanitizeScopeSegment(uid);
+        const path = `users/${safeUid}/workspace`;
+        authSyncStatus = "syncing";
+        renderProfileUI();
+        try {
+          const remote = await sdk.getPath(path);
+          if (authSession.uid !== uid) return;
+          if (remote) {
+            applyRemoteAccountWorkspace(remote, uid);
+            // Push merged state back if local device had additional data
+            await sdk.setPath(path, buildAccountWorkspacePayload());
+          } else {
+            await sdk.setPath(path, buildAccountWorkspacePayload());
+          }
+          if (authSession.uid !== uid) return;
+          authSyncStatus = "synced";
+          renderProfileUI();
+
+          if (typeof sdk.watchPath === "function") {
+            userAccountWatchUnsub = sdk.watchPath(
+              path,
+              function (val) {
+                if (!canUseCloudSync(authSession) || authSession.uid !== uid) return;
+                if (val && typeof val === "object") {
+                  const devId = (syncState && syncState.deviceId) || "";
+                  if (!val.updatedByDevice || val.updatedByDevice !== devId) {
+                    applyRemoteAccountWorkspace(val, uid);
+                  }
+                  authSyncStatus = "synced";
+                  renderProfileUI();
+                }
+              },
+              function () {
+                if (authSession.uid === uid) {
+                  authSyncStatus = "offline";
+                  renderProfileUI();
+                }
+              }
+            );
+          }
+        } catch (err) {
+          if (authSession.uid === uid) {
+            authSyncStatus = "offline";
+            renderProfileUI();
+          }
+        }
+      }
+
+      // ---- Strict Session Switching & Auth Gate Control ----
+
+      function setAuthFeedback(message, isOk) {
+        const el = document.getElementById("authFeedbackBanner");
+        if (!el) return;
+        if (!message) {
+          el.hidden = true;
+          el.textContent = "";
+          el.classList.remove("ok");
+          return;
+        }
+        el.textContent = String(message);
+        el.classList.toggle("ok", Boolean(isOk));
+        el.hidden = false;
+      }
+
+      function setAuthLoading(isLoading, note) {
+        const noteEl = document.getElementById("authLoadingNote");
+        if (noteEl) {
+          noteEl.hidden = !isLoading;
+          if (note) noteEl.textContent = note;
+        }
+        ["btnAuthSignIn", "btnAuthSignUp", "btnAuthGoogle", "btnAuthGuest"].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.disabled = Boolean(isLoading);
+        });
+      }
+
+      function switchAuthTab(tab) {
+        const isSignUp = tab === "signup";
+        const tabIn = document.getElementById("authTabSignIn");
+        const tabUp = document.getElementById("authTabSignUp");
+        const paneIn = document.getElementById("authSignInPane");
+        const paneUp = document.getElementById("authSignUpPane");
+        if (tabIn) {
+          tabIn.classList.toggle("on", !isSignUp);
+          tabIn.setAttribute("aria-selected", !isSignUp ? "true" : "false");
+        }
+        if (tabUp) {
+          tabUp.classList.toggle("on", isSignUp);
+          tabUp.setAttribute("aria-selected", isSignUp ? "true" : "false");
+        }
+        if (paneIn) paneIn.hidden = isSignUp;
+        if (paneUp) paneUp.hidden = !isSignUp;
+        setAuthFeedback("");
+      }
+
+      function updateSignUpPasswordStrengthUI() {
+        const pwEl = document.getElementById("authSignUpPassword");
+        const wrapEl = document.getElementById("authPwStrength");
+        const lblEl = document.getElementById("authPwStrengthLabel");
+        const hintEl = document.getElementById("authPwStrengthHint");
+        if (!pwEl || !wrapEl) return;
+        const st = evaluatePasswordStrength(pwEl.value);
+        wrapEl.setAttribute("data-level", String(st.score));
+        if (lblEl) lblEl.textContent = st.label;
+        if (hintEl) {
+          const missing = [];
+          if (!st.hasMinLen) missing.push("8+ chars");
+          if (!st.hasUpper || !st.hasLower) missing.push("Aa");
+          if (!st.hasNumber) missing.push("0-9");
+          hintEl.textContent = missing.length ? ("Needs: " + missing.join(" · ")) : "Strong requirements met";
+        }
+      }
+
+      function showAuthGate(clearInputs) {
+        const gate = document.getElementById("authGateOverlay");
+        closeProfileModal();
+        closeSettings();
+        if (gate) gate.hidden = false;
+        if (document.body) document.body.classList.add("auth-locked");
+        if (clearInputs) {
+          ["authLoginPassword", "authSignUpPassword", "authSignUpConfirm"].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          updateSignUpPasswordStrengthUI();
+        }
+      }
+
+      function hideAuthGate() {
+        const gate = document.getElementById("authGateOverlay");
+        if (gate) gate.hidden = true;
+        if (document.body) document.body.classList.remove("auth-locked");
+        setAuthFeedback("");
+      }
+
+      function switchActiveSession(nextSession) {
+        // 1. Strictly tear down all active listeners, timers & crypto keys before changing account scope
+        stopUserAccountSync();
+        stopSyncPolling();
+        clearTimeout(saveT);
+        clearTimeout(syncPushTimer);
+        clearActiveCryptoKey();
+        syncPinVisible = false;
+        setSyncStatusError("");
+
+        // 2. Replace active session
+        authSession = {
+          status: nextSession.status || "signed_out",
+          uid: String(nextSession.uid || ""),
+          email: String(nextSession.email || ""),
+          displayName: String(nextSession.displayName || ""),
+          photoURL: sanitizeSafePhotoUrl(nextSession.photoURL || ""),
+          emailVerified: Boolean(nextSession.emailVerified),
+          providerId: String(nextSession.providerId || ""),
+          isGuest: nextSession.status === "guest"
+        };
+        authSyncStatus = authSession.status === "signed_in" ? "syncing" : "offline";
+
+        // 3. Reset all in-memory state cleanly to avoid any cross-account memory leakage
+        activeItemIdx = 0;
+        editingCatalogId = null;
+        editingPaidIdx = -1;
+        pendingDeleteIdx = -1;
+        pendingDeleteBizId = null;
+        expenseListOpen = false;
+
+        if (authSession.status === "signed_out" || authSession.status === "loading") {
+          activePersonalization = defaultPersonalization();
+          applyPersonalization(activePersonalization, { persist: false, syncRemote: false });
+          db = migrateToMultiBusiness(defaults());
+          db.draft = blankInvoice();
+          syncRootToActiveBusiness(db);
+          syncState = createDefaultSyncState();
+          renderProfileUI();
+          renderSyncUI();
+          showAuthGate(true);
+          return;
+        }
+
+        // 4. Load isolated per-account (uid_<uid>) or Guest (guest) workspace & personalization
+        activePersonalization = loadPersonalization();
+        applyPersonalization(activePersonalization, { persist: false, syncRemote: false });
+
+        db = load();
+        if (!db.draft) {
+          db.draft = blankInvoice(activePersonalization.defaultBillMode);
+        } else {
+          db.draft = normalizeInvoice(db.draft, db.seller.defGst ?? 18);
+          refreshStaleDraft(db.draft, db.seller.terms_days, today());
+        }
+        syncRootToActiveBusiness(db);
+        syncState = loadSyncState();
+
+        // 5. Re-render full application UI cleanly for this isolated session
+        resetCatalogForm();
+        renderBusinessSwitchers();
+        renderPinSettingsUI();
+        renderSyncUI();
+        renderProfileUI();
+        fillForm();
+        renderItems();
+        renderClientSelect();
+        renderCatalogManage();
+        renderCatalogPicker();
+        renderHistory();
+        renderTodaySummary();
+        renderPreviews();
+
+        // 6. Unlock Auth Gate
+        hideAuthGate();
+
+        // 7. Start cloud services STRICTLY for signed-in accounts (NEVER for Guest Mode!)
+        if (canUseCloudSync(authSession)) {
+          try { localStorage.setItem("invoice-studio.hasAuthSession.v1", "1"); } catch (e) {}
+          attachFirebaseAuthObserver(true);
+          startUserAccountSync(authSession.uid);
+          if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending") && hasActiveCloudSync()) {
+            if (syncState.mode === "owner") {
+              ensureOwnerRoomPublished({ silent: true, preserveExisting: true });
+            } else {
+              startSyncPolling();
+              if (getActiveSyncTransport().kind === "rtdb-rest") {
+                pollSyncMetaTick();
+              }
+            }
+          }
+        }
+
+        if (isAppLockEnabled()) {
+          showPinLockOverlay();
+        }
+      }
+
+      function enterGuestMode() {
+        try {
+          localStorage.setItem(AUTH_MODE_LS, "guest");
+          localStorage.removeItem("invoice-studio.hasAuthSession.v1");
+        } catch (e) {}
+        switchActiveSession({
+          status: "guest",
+          uid: "",
+          email: "",
+          displayName: "Guest User",
+          photoURL: "",
+          emailVerified: false,
+          providerId: "guest",
+          isGuest: true
+        });
+        toast("Entered Guest Mode (Offline Only)");
+      }
+
+      async function handleSignOutOrExitGuest() {
+        const wasSignedIn = canUseCloudSync(authSession);
+        try {
+          localStorage.removeItem(AUTH_MODE_LS);
+          localStorage.removeItem("invoice-studio.hasAuthSession.v1");
+        } catch (e) {}
+        closeProfileModal();
+        closeSettings();
+        if (wasSignedIn) {
+          const authSdk = getAuthSdk();
+          if (authSdk && typeof authSdk.signOut === "function") {
+            try { await authSdk.signOut(); } catch (e) {}
+          }
+        }
+        switchActiveSession({ status: "signed_out" });
+        toast(wasSignedIn ? "Signed out securely" : "Exited Guest Mode");
+      }
+
+      function bindPasswordToggle(btnId, inputId) {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        if (!btn || !inp) return;
+        btn.addEventListener("click", function () {
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          btn.setAttribute("aria-pressed", show ? "true" : "false");
+          btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        });
+      }
+
+      function wireAuthAndProfileEvents() {
+        const btnAuthTheme = document.getElementById("btnAuthThemeToggle");
+        if (btnAuthTheme) btnAuthTheme.addEventListener("click", toggleTheme);
+
+        document.querySelectorAll("[data-auth-tab]").forEach(function (tabBtn) {
+          tabBtn.addEventListener("click", function () {
+            switchAuthTab(tabBtn.dataset.authTab);
+          });
+        });
+
+        bindPasswordToggle("btnToggleLoginPw", "authLoginPassword");
+        bindPasswordToggle("btnToggleSignUpPw", "authSignUpPassword");
+        bindPasswordToggle("btnToggleSignUpConfirm", "authSignUpConfirm");
+
+        const signUpPwInput = document.getElementById("authSignUpPassword");
+        if (signUpPwInput) {
+          signUpPwInput.addEventListener("input", updateSignUpPasswordStrengthUI);
+        }
+
+        // Tab 1: Email Sign In
+        const signInForm = document.getElementById("authSignInPane");
+        if (signInForm) {
+          signInForm.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            setAuthFeedback("");
+            const email = String(document.getElementById("authLoginEmail")?.value || "").trim();
+            const password = String(document.getElementById("authLoginPassword")?.value || "");
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              setAuthFeedback("Please enter a valid email address.");
+              return;
+            }
+            if (!password) {
+              setAuthFeedback("Please enter your password.");
+              return;
+            }
+            const authSdk = getAuthSdk();
+            if (!authSdk || !authSdk.isReady || typeof authSdk.signInEmail !== "function") {
+              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
+              return;
+            }
+            setAuthLoading(true, "Signing in…");
+            try {
+              try { localStorage.removeItem(AUTH_MODE_LS); } catch (e) {}
+              const user = await authSdk.signInEmail(email, password);
+              if (user && user.uid) {
+                switchActiveSession({ status: "signed_in", ...user, isGuest: false });
+                toast("Welcome back to Invoice Studio");
+              }
+            } catch (err) {
+              setAuthFeedback(classifyAuthError(err));
+            } finally {
+              setAuthLoading(false);
+            }
+          });
+        }
+
+        // Forgot Password inline action
+        const btnForgot = document.getElementById("btnAuthForgotPw");
+        if (btnForgot) {
+          btnForgot.addEventListener("click", async function () {
+            setAuthFeedback("");
+            const email = String(document.getElementById("authLoginEmail")?.value || "").trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              setAuthFeedback("Enter your email address above first, then click Forgot Password.");
+              document.getElementById("authLoginEmail")?.focus();
+              return;
+            }
+            const authSdk = getAuthSdk();
+            if (!authSdk || !authSdk.isReady || typeof authSdk.sendPasswordReset !== "function") {
+              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
+              return;
+            }
+            setAuthLoading(true, "Sending reset link…");
+            try {
+              await authSdk.sendPasswordReset(email);
+              setAuthFeedback(`Password reset link sent to ${email}. Check your inbox or spam folder.`, true);
+            } catch (err) {
+              setAuthFeedback(classifyAuthError(err));
+            } finally {
+              setAuthLoading(false);
+            }
+          });
+        }
+
+        // Tab 2: Create Account
+        const signUpForm = document.getElementById("authSignUpPane");
+        if (signUpForm) {
+          signUpForm.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            setAuthFeedback("");
+            const name = String(document.getElementById("authSignUpName")?.value || "").trim();
+            const email = String(document.getElementById("authSignUpEmail")?.value || "").trim();
+            const password = String(document.getElementById("authSignUpPassword")?.value || "");
+            const confirm = String(document.getElementById("authSignUpConfirm")?.value || "");
+            if (name.length < 2) {
+              setAuthFeedback("Please enter your full name or shop owner name.");
+              return;
+            }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              setAuthFeedback("Please enter a valid email address.");
+              return;
+            }
+            const strength = evaluatePasswordStrength(password);
+            if (!strength.valid) {
+              setAuthFeedback("Password must be at least 8 characters and include uppercase, lowercase, and a number.");
+              return;
+            }
+            if (password !== confirm) {
+              setAuthFeedback("Passwords do not match. Please re-enter to confirm.");
+              return;
+            }
+            const authSdk = getAuthSdk();
+            if (!authSdk || !authSdk.isReady || typeof authSdk.signUpEmail !== "function") {
+              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
+              return;
+            }
+            setAuthLoading(true, "Creating your account…");
+            try {
+              try { localStorage.removeItem(AUTH_MODE_LS); } catch (e) {}
+              const user = await authSdk.signUpEmail(name, email, password);
+              if (user && user.uid) {
+                switchActiveSession({
+                  status: "signed_in",
+                  ...user,
+                  displayName: user.displayName || name,
+                  isGuest: false
+                });
+                toast("Account created · Verification email sent");
+              }
+            } catch (err) {
+              setAuthFeedback(classifyAuthError(err));
+            } finally {
+              setAuthLoading(false);
+            }
+          });
+        }
+
+        // Fixed Google Login Button (Popup with automatic Redirect fallback)
+        const btnGoogle = document.getElementById("btnAuthGoogle");
+        if (btnGoogle) {
+          btnGoogle.addEventListener("click", async function () {
+            setAuthFeedback("");
+            const authSdk = getAuthSdk();
+            if (!authSdk || !authSdk.isReady || typeof authSdk.signInGoogle !== "function") {
+              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
+              return;
+            }
+            setAuthLoading(true, "Connecting to Google…");
+            try {
+              try { localStorage.removeItem(AUTH_MODE_LS); } catch (e) {}
+              const res = await authSdk.signInGoogle();
+              if (res && res.user && res.user.uid) {
+                switchActiveSession({ status: "signed_in", ...res.user, isGuest: false });
+                toast("Signed in with Google");
+              }
+            } catch (err) {
+              setAuthFeedback(classifyAuthError(err));
+            } finally {
+              setAuthLoading(false);
+            }
+          });
+        }
+
+        // Guest Mode Button
+        const btnGuest = document.getElementById("btnAuthGuest");
+        if (btnGuest) {
+          btnGuest.addEventListener("click", function () {
+            enterGuestMode();
+          });
+        }
+
+        // Settings Guest Mode Sign-In CTA
+        const btnGuestSettingsSignIn = document.getElementById("btnGuestSettingsSignIn");
+        if (btnGuestSettingsSignIn) {
+          btnGuestSettingsSignIn.addEventListener("click", function () {
+            handleSignOutOrExitGuest();
+          });
+        }
+
+        // Topbar Profile Avatar & Profile Modal controls
+        const btnProfileTop = document.getElementById("btnProfileTop");
+        const btnCloseProfile = document.getElementById("btnCloseProfile");
+        const profileModal = document.getElementById("profileModal");
+        if (btnProfileTop) btnProfileTop.addEventListener("click", openProfileModal);
+        if (btnCloseProfile) btnCloseProfile.addEventListener("click", closeProfileModal);
+        if (profileModal) {
+          profileModal.addEventListener("click", function (ev) {
+            if (ev.target === profileModal) closeProfileModal();
+          });
+        }
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && profileModal && !profileModal.hidden) {
+            closeProfileModal();
+          }
+        });
+
+        // Save Display Name
+        const btnSaveName = document.getElementById("btnProfileSaveName");
+        if (btnSaveName) {
+          btnSaveName.addEventListener("click", async function () {
+            if (!canUseCloudSync(authSession)) return;
+            const input = document.getElementById("profileDisplayNameInput");
+            const nextName = String(input ? input.value : "").trim();
+            if (nextName.length < 2) {
+              toast("Enter at least 2 characters for your display name");
+              return;
+            }
+            const authSdk = getAuthSdk();
+            btnSaveName.disabled = true;
+            try {
+              if (authSdk && typeof authSdk.updateDisplayName === "function") {
+                const updated = await authSdk.updateDisplayName(nextName);
+                authSession.displayName = (updated && updated.displayName) || nextName;
+              } else {
+                authSession.displayName = nextName;
+              }
+              renderProfileUI();
+              scheduleUserAccountPush();
+              toast("Display name updated");
+            } catch (err) {
+              toast(classifyAuthError(err));
+            } finally {
+              btnSaveName.disabled = false;
+            }
+          });
+        }
+
+        // Resend Verification Email
+        const btnResendVerify = document.getElementById("btnProfileResendVerify");
+        if (btnResendVerify) {
+          btnResendVerify.addEventListener("click", async function () {
+            const authSdk = getAuthSdk();
+            if (!authSdk || typeof authSdk.sendVerification !== "function") return;
+            btnResendVerify.disabled = true;
+            try {
+              await authSdk.sendVerification();
+              toast("Verification email sent");
+            } catch (err) {
+              toast(classifyAuthError(err));
+            } finally {
+              btnResendVerify.disabled = false;
+            }
+          });
+        }
+
+        // Guest Sign In CTA inside Profile Modal
+        const btnProfileGuestSignIn = document.getElementById("btnProfileGuestSignIn");
+        if (btnProfileGuestSignIn) {
+          btnProfileGuestSignIn.addEventListener("click", function () {
+            handleSignOutOrExitGuest();
+          });
+        }
+
+        // Personalization: Accent Theme Picker
+        document.querySelectorAll("[data-accent-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const accent = btn.dataset.accentPick;
+            applyPersonalization({ ...activePersonalization, accent: accent, updatedAt: Date.now() });
+          });
+        });
+
+        // Personalization: UI Density
+        document.querySelectorAll("[data-density-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const density = btn.dataset.densityPick;
+            applyPersonalization({ ...activePersonalization, density: density, updatedAt: Date.now() });
+          });
+        });
+
+        // Personalization: Default Bill Mode
+        document.querySelectorAll("[data-billpref-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const billMode = btn.dataset.billprefPick === "simple" ? "simple" : "gst";
+            applyPersonalization(
+              { ...activePersonalization, defaultBillMode: billMode, updatedAt: Date.now() },
+              { applyBillModeToDraft: true }
+            );
+            toast(billMode === "simple" ? "Default bill mode: Simple Bill" : "Default bill mode: GST Bill");
+          });
+        });
+
+        // Personalization: Default Voice Language
+        document.querySelectorAll("[data-voicepref-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const lang = btn.dataset.voiceprefPick === "gu-IN" ? "gu-IN" : "en-IN";
+            applyPersonalization({ ...activePersonalization, defaultVoiceLang: lang, updatedAt: Date.now() });
+            toast(lang === "gu-IN" ? "Default voice: ગુજરાતી (gu-IN)" : "Default voice: English (en-IN)");
+          });
+        });
+
+        // Sync voiceLang dropdown changes back into personalization
+        const voiceSelect = document.getElementById("voiceLang");
+        if (voiceSelect) {
+          voiceSelect.addEventListener("change", function () {
+            const lang = voiceSelect.value === "gu-IN" ? "gu-IN" : "en-IN";
+            if (activePersonalization.defaultVoiceLang !== lang) {
+              applyPersonalization({ ...activePersonalization, defaultVoiceLang: lang, updatedAt: Date.now() });
+            }
+          });
+        }
+
+        // App Lock PIN shortcut from Profile Modal
+        const btnProfilePin = document.getElementById("btnProfileAppPin");
+        if (btnProfilePin) {
+          btnProfilePin.addEventListener("click", function () {
+            closeProfileModal();
+            openSettings("settingsSecuritySec");
+          });
+        }
+
+        // Change Password / Send Reset Email from Profile Modal
+        const btnProfileResetPw = document.getElementById("btnProfileResetPw");
+        if (btnProfileResetPw) {
+          btnProfileResetPw.addEventListener("click", async function () {
+            if (!canUseCloudSync(authSession) || !authSession.email) return;
+            const authSdk = getAuthSdk();
+            if (!authSdk || typeof authSdk.sendPasswordReset !== "function") return;
+            btnProfileResetPw.disabled = true;
+            try {
+              await authSdk.sendPasswordReset(authSession.email);
+              toast(`Password reset link sent to ${authSession.email}`);
+            } catch (err) {
+              toast(classifyAuthError(err));
+            } finally {
+              btnProfileResetPw.disabled = false;
+            }
+          });
+        }
+
+        // Sign Out / Exit Guest Mode
+        const btnSignOut = document.getElementById("btnProfileSignOut");
+        if (btnSignOut) {
+          btnSignOut.addEventListener("click", function () {
+            handleSignOutOrExitGuest();
+          });
+        }
+
+        // Re-sync account & rooms if Firebase SDK finishes loading asynchronously
+        window.addEventListener("invoice-studio-auth-sdk-ready", function () {
+          attachFirebaseAuthObserver();
+        });
+        window.addEventListener("invoice-studio-rtdb-sdk-ready", function (ev) {
+          if (ev && ev.detail && ev.detail.ok && canUseCloudSync(authSession)) {
+            startUserAccountSync(authSession.uid);
+          }
+        });
+      }
+
+      function hasPendingOrSavedFirebaseAuth() {
+        try {
+          if (localStorage.getItem("invoice-studio.hasAuthSession.v1") === "1") return true;
+          if (sessionStorage.getItem("invoice-studio.authRedirectPending") === "1") return true;
+        } catch (e) {}
+        return false;
+      }
+
+      function attachFirebaseAuthObserver(forceAttach) {
+        if (authUnsubscribe) return;
+        const authSdk = getAuthSdk();
+        if (!authSdk || !authSdk.isReady || typeof authSdk.onAuthStateChanged !== "function") {
+          return;
+        }
+        if (!forceAttach && !hasPendingOrSavedFirebaseAuth()) {
+          return;
+        }
+        // Check Google redirect result cleanly on page load
+        if (typeof authSdk.handleRedirectResult === "function") {
+          authSdk.handleRedirectResult()
+            .then(function (redirectUser) {
+              try { sessionStorage.removeItem("invoice-studio.authRedirectPending"); } catch (e) {}
+              if (redirectUser && redirectUser.uid) {
+                try {
+                  localStorage.removeItem(AUTH_MODE_LS);
+                  localStorage.setItem("invoice-studio.hasAuthSession.v1", "1");
+                } catch (e) {}
+                switchActiveSession({ status: "signed_in", ...redirectUser, isGuest: false });
+              }
+            })
+            .catch(function (err) {
+              try { sessionStorage.removeItem("invoice-studio.authRedirectPending"); } catch (e) {}
+              setAuthFeedback(classifyAuthError(err));
+            });
+        }
+
+        authUnsubscribe = authSdk.onAuthStateChanged(function (fbUser) {
+          authBootResolved = true;
+          setAuthLoading(false);
+          if (fbUser && fbUser.uid) {
+            try {
+              localStorage.removeItem(AUTH_MODE_LS);
+              localStorage.setItem("invoice-studio.hasAuthSession.v1", "1");
+            } catch (e) {}
+            const sameUser = authSession.status === "signed_in" && authSession.uid === fbUser.uid;
+            if (sameUser) {
+              authSession.displayName = fbUser.displayName || authSession.displayName;
+              authSession.email = fbUser.email || authSession.email;
+              authSession.photoURL = sanitizeSafePhotoUrl(fbUser.photoURL || authSession.photoURL);
+              authSession.emailVerified = Boolean(fbUser.emailVerified);
+              authSession.providerId = fbUser.providerId || authSession.providerId;
+              renderProfileUI();
+              hideAuthGate();
+            } else {
+              switchActiveSession({ status: "signed_in", ...fbUser, isGuest: false });
+            }
+          } else {
+            try { localStorage.removeItem("invoice-studio.hasAuthSession.v1"); } catch (e) {}
+            let savedAuthMode = "";
+            try { savedAuthMode = localStorage.getItem(AUTH_MODE_LS) || ""; } catch (e) {}
+            if (savedAuthMode === "guest") {
+              if (authSession.status !== "guest") {
+                switchActiveSession({ status: "guest", isGuest: true });
+              }
+            } else if (authSession.status !== "signed_out") {
+              switchActiveSession({ status: "signed_out" });
+            } else {
+              showAuthGate(false);
+            }
+          }
+        });
       }
 
       // ---- Startup (always at the end, after all declarations) ----
@@ -13943,6 +16818,7 @@
       applyTheme(initialTheme, false);
       applyPaperWidth(initialPaperWidth, false);
       applyPdfSize(initialPdfSize, false);
+      applyPersonalization(activePersonalization, { persist: false, syncRemote: false });
       syncState = loadSyncState();
       document.body.dataset.tab = activeTab;
       wireEvents();
@@ -13952,6 +16828,7 @@
       renderBusinessSwitchers();
       renderPinSettingsUI();
       renderSyncUI();
+      renderProfileUI();
       fillForm();
       renderItems();
       renderClientSelect();
@@ -13960,16 +16837,18 @@
       renderHistory();
       setPreviewFormat("a4");
       renderPreviews();
-      flushPersist();
-      if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending") && hasActiveCloudSync()) {
-        startSyncPolling();
-        if (getActiveSyncTransport().kind === "rtdb-rest") {
-          pollSyncMetaTick();
+
+      // Strict Authentication Gate on startup: restore Guest Mode if explicitly chosen, else wait for Firebase Auth session
+      (function bootAuthenticationGate() {
+        let savedAuthMode = "";
+        try { savedAuthMode = localStorage.getItem(AUTH_MODE_LS) || ""; } catch (e) {}
+        if (savedAuthMode === "guest") {
+          switchActiveSession({ status: "guest", isGuest: true });
+        } else {
+          showAuthGate(false);
         }
-      }
-      if (isAppLockEnabled()) {
-        showPinLockOverlay();
-      }
+        attachFirebaseAuthObserver();
+      })();
     })();
   </script>
 </body>
