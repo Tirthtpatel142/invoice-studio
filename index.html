@@ -3718,6 +3718,11 @@
       display: none !important;
     }
 
+    #syncErrorBanner {
+      margin: 0 0 10px;
+      line-height: 1.4;
+    }
+
     .sync-device-list {
       list-style: none;
       margin: 0;
@@ -3797,6 +3802,56 @@
       font-size: 11.5px;
       line-height: 1.45;
       color: var(--muted);
+    }
+
+    .sync-server-setup {
+      margin-top: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .sync-server-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .sync-server-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sync-server-mode {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--ok-badge-bg);
+      color: var(--ok-badge-ink);
+      white-space: nowrap;
+    }
+
+    .sync-server-mode.custom {
+      background: var(--warn-badge-bg);
+      color: var(--warn-badge-ink);
+    }
+
+    .sync-server-body {
+      padding: 0 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
     }
 
     @media (max-width: 520px) {
@@ -4850,6 +4905,7 @@
             <span class="sync-status-badge" id="syncStatusBadge">Local Only</span>
             <button type="button" class="sm danger-btn" id="btnSyncDisconnect" hidden>Disconnect</button>
           </div>
+          <p class="sync-lockout-msg" id="syncErrorBanner" role="status" hidden></p>
 
           <div class="field">
             <label for="syncDeviceName">This Device Name</label>
@@ -4946,6 +5002,28 @@
               All synced bills, clients, and shop details are encrypted on-device with AES-256-GCM (PBKDF2 200,000 rounds) before upload. Every new phone starts 100% private and empty.
             </p>
           </div>
+
+          <!-- Collapsible Cloud Sync Server Setup (Optional: Built-in default RTDB + per-device custom HTTPS URL override) -->
+          <details class="sync-server-setup" id="syncServerSetup">
+            <summary class="sync-server-summary">
+              <span>Cloud Sync Server Setup (Optional)</span>
+              <span class="sync-server-mode" id="syncServerModeLabel">Default Server</span>
+            </summary>
+            <div class="sync-server-body">
+              <div class="field">
+                <label for="syncCustomDbUrl">Custom HTTPS Realtime Database URL (Optional)</label>
+                <input id="syncCustomDbUrl" type="url" autocomplete="off" placeholder="https://your-project-default-rtdb.firebasedatabase.app">
+              </div>
+              <p class="sync-lockout-msg" id="syncServerUrlMsg" role="alert" hidden></p>
+              <div class="btn-row">
+                <button type="button" class="sm primary" id="btnSaveSyncDbUrl">Save Custom URL</button>
+                <button type="button" class="sm" id="btnResetSyncDbUrl">Reset to Default</button>
+              </div>
+              <p class="sync-e2e-note">
+                Works automatically out of the box using the built-in Invoice Studio Cloud Sync server protected by Firebase App Check. Only enter a custom <code>https://</code> Firebase Realtime Database URL if you prefer to route sync over HTTPS REST to your own server on this device.
+              </p>
+            </div>
+          </details>
         </section>
 
         <!-- 3. Backup & Restore -->
@@ -5129,16 +5207,133 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script type="module">
+    (async function initInvoiceStudioFirebaseRtdbSdk() {
+      const FIREBASE_SDK_VERSION = "11.4.0";
+      const RECAPTCHA_ENTERPRISE_SITE_KEY = "6Lfn7kMuAAAAAIOmf144ly6w--KaNEUqiU8uCj2B";
+      const firebaseConfig = {
+        apiKey: "AIzaSyBiqDVIn_z1warqNCMsyn3LDyQOy1vaUKE",
+        authDomain: "invoicestudio-sync.firebaseapp.com",
+        databaseURL: "https://invoicestudio-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "invoicestudio-sync",
+        storageBucket: "invoicestudio-sync.firebasestorage.app",
+        messagingSenderId: "213144299031",
+        appId: "1:213144299031:web:8bad97ae315a67c1899e52",
+        measurementId: "G-TQ9R3J0F7G"
+      };
+
+      const sdkBridge = {
+        isReady: false,
+        loading: true,
+        appCheckConfigured: false,
+        appCheckEnabled: false,
+        sdkVersion: FIREBASE_SDK_VERSION,
+        projectId: firebaseConfig.projectId,
+        databaseURL: firebaseConfig.databaseURL,
+        initError: null,
+        ensureInitialized: null,
+        getPath: null,
+        setPath: null,
+        updatePath: null,
+        removePath: null,
+        watchPath: null
+      };
+      window.__INVOICE_STUDIO_RTDB_SDK__ = sdkBridge;
+
+      try {
+        const baseCdn = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
+        const [appMod, appCheckMod, dbMod] = await Promise.all([
+          import(`${baseCdn}/firebase-app.js`),
+          import(`${baseCdn}/firebase-app-check.js`),
+          import(`${baseCdn}/firebase-database.js`)
+        ]);
+
+        if (typeof appMod.setLogLevel === "function") {
+          appMod.setLogLevel("silent");
+        }
+
+        let databaseInstance = null;
+        const ensureInitialized = () => {
+          if (databaseInstance) return databaseInstance;
+          const existingApps = typeof appMod.getApps === "function" ? appMod.getApps() : [];
+          const app = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(firebaseConfig);
+
+          // Initialize Firebase App Check (reCAPTCHA Enterprise) immediately after initializeApp() and BEFORE getDatabase()
+          appCheckMod.initializeAppCheck(app, {
+            provider: new appCheckMod.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
+            isTokenAutoRefreshEnabled: true
+          });
+          sdkBridge.appCheckEnabled = true;
+
+          databaseInstance = dbMod.getDatabase(app);
+          return databaseInstance;
+        };
+
+        const cleanPath = (p) => String(p || "").replace(/^\/+/, "");
+        sdkBridge.ensureInitialized = ensureInitialized;
+        sdkBridge.appCheckConfigured = true;
+        sdkBridge.getPath = async (p) => {
+          const database = ensureInitialized();
+          const snap = await dbMod.get(dbMod.ref(database, cleanPath(p)));
+          return snap.exists() ? snap.val() : null;
+        };
+        sdkBridge.setPath = async (p, val) => {
+          const database = ensureInitialized();
+          await dbMod.set(dbMod.ref(database, cleanPath(p)), val);
+        };
+        sdkBridge.updatePath = async (p, patchObj) => {
+          const database = ensureInitialized();
+          await dbMod.update(dbMod.ref(database, cleanPath(p)), patchObj);
+        };
+        sdkBridge.removePath = async (p) => {
+          const database = ensureInitialized();
+          await dbMod.remove(dbMod.ref(database, cleanPath(p)));
+        };
+        sdkBridge.watchPath = (p, onData, onErr) => {
+          const database = ensureInitialized();
+          return dbMod.onValue(
+            dbMod.ref(database, cleanPath(p)),
+            (snap) => {
+              try {
+                onData(snap.exists() ? snap.val() : null);
+              } catch (e) {}
+            },
+            (err) => {
+              if (typeof onErr === "function") onErr(err);
+            }
+          );
+        };
+
+        // If this device already has an active cloud sync session, initialize App Check + Database immediately
+        try {
+          const savedSync = JSON.parse(localStorage.getItem("invoice-studio.sync.v1") || "null");
+          if (savedSync && (savedSync.mode === "owner" || savedSync.mode === "staff" || savedSync.mode === "pending")) {
+            ensureInitialized();
+          }
+        } catch (e) {}
+
+        sdkBridge.isReady = true;
+        sdkBridge.loading = false;
+        window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: true } }));
+      } catch (err) {
+        sdkBridge.isReady = false;
+        sdkBridge.loading = false;
+        sdkBridge.initError = err;
+        window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: false, error: err } }));
+      }
+    })();
+  </script>
+
   <script>
     (function () {
       "use strict";
 
       const LS = "invoice-studio.v1";
 
-      // ---- Live Multi-Phone Sync Config (Firebase Realtime Database REST — Zero Login) ----
+      // ---- Live Multi-Phone Sync Config (Default: Official Firebase Web SDK + App Check | Custom URL: HTTPS REST) ----
       const FIREBASE_APP_NAME = "Invoice Studio";
-      const FIREBASE_PROJECT_ID = "invoice-studio"; // Always use the app name ("invoice-studio") as the Firebase Project ID & Public-Facing Name, never random numeric IDs
-      const FIREBASE_DB_URL = ""; // Paste your free HTTPS Firebase Realtime Database URL here, e.g. "https://invoice-studio-default-rtdb.firebaseio.com"
+      const FIREBASE_PROJECT_ID = "invoicestudio-sync";
+      const FIREBASE_DB_URL = "https://invoicestudio-sync-default-rtdb.asia-southeast1.firebasedatabase.app";
       /*
        * Recommended Firebase Realtime Database Rules (blocks root listing & enumerating shops):
        * {
@@ -5711,9 +5906,11 @@
       const PDF_SIZE_LS = "invoice-studio.pdfSize";
       const PIN_LS = "invoice-studio.appPin";
       const SYNC_LS = "invoice-studio.sync.v1";
+      const SYNC_CUSTOM_DB_URL_LS = "invoice-studio.syncDbUrl";
       const SYNC_POLL_MS = 5000;
       const SYNC_PENDING_TTL_MS = 5 * 60 * 1000;
       const SYNC_MAX_VAULT_BYTES = 2 * 1024 * 1024;
+      const SYNC_FIRESTORE_MAX_CIPHERTEXT_CHARS = 950000;
       const SYNC_LOCKOUT_MAX_ATTEMPTS = 5;
       const SYNC_LOCKOUT_MS = 60 * 1000;
       const SYNC_PBKDF2_ITERATIONS = 200000;
@@ -5722,11 +5919,15 @@
       let activeCryptoKey = null;
       let activeCryptoKeyFingerprint = "";
       let syncPollTimer = null;
+      let syncRealtimeUnsub = null;
+      let syncRealtimeRoomHash = "";
       let syncPushTimer = null;
       let syncLockoutTimer = null;
       let syncPinVisible = false;
       let isApplyingRemoteSync = false;
       let isSyncTickInFlight = false;
+      let hasQueuedRemoteMeta = false;
+      let queuedRemoteMeta = null;
       let saveT = null;
       let previewMode = "a4"; // "a4" | "receipt"
       let activeTab = "invoice"; // "invoice" | "business" | "history"
@@ -5903,7 +6104,9 @@
           if (typeof renderHistory === "function") renderHistory();
           if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
             if (typeof startSyncPolling === "function") startSyncPolling();
-            if (typeof pollSyncMetaTick === "function") pollSyncMetaTick();
+            if (typeof getActiveSyncTransport === "function" && getActiveSyncTransport().kind === "rtdb-rest") {
+              if (typeof pollSyncMetaTick === "function") pollSyncMetaTick();
+            }
           }
         }
       });
@@ -6769,6 +6972,9 @@
           if (parsed.protocol !== "https:") {
             return { ok: false, reason: "insecure", url: "" };
           }
+          if (!parsed.hostname || parsed.hostname.indexOf(".") === -1) {
+            return { ok: false, reason: "invalid", url: "" };
+          }
           return { ok: true, reason: "", url: parsed.origin + parsed.pathname.replace(/\/+$/, "") };
         } catch (e) {
           return { ok: false, reason: "invalid", url: "" };
@@ -6847,15 +7053,18 @@
         return "Desktop Browser";
       }
 
-      async function computeRoomHash(shopCode, syncPin) {
+      async function sha256Hex(str) {
         const c = getWebCryptoObj();
         if (!c || !c.subtle) throw new Error("HTTPS_REQUIRED");
-        const input = `${String(shopCode || "").trim()}:${String(syncPin || "").trim()}`;
-        const data = new TextEncoder().encode(input);
+        const data = new TextEncoder().encode(String(str || ""));
         const digest = await c.subtle.digest("SHA-256", data);
         return Array.from(new Uint8Array(digest), function (b) {
           return b.toString(16).padStart(2, "0");
         }).join("");
+      }
+
+      async function computeRoomHash(shopCode, syncPin) {
+        return sha256Hex(`${String(shopCode || "").trim()}:${String(syncPin || "").trim()}`);
       }
 
       async function deriveSyncAesKey(shopCode, syncPin, saltBase64) {
@@ -10334,17 +10543,145 @@
         return derived;
       }
 
+      function getStoredCustomSyncDbUrl() {
+        if (typeof window !== "undefined" && typeof window.__INVOICE_STUDIO_SYNC_URL__ === "string") {
+          return window.__INVOICE_STUDIO_SYNC_URL__.trim();
+        }
+        try {
+          const saved = localStorage.getItem(SYNC_CUSTOM_DB_URL_LS);
+          if (saved && saved.trim()) return saved.trim();
+        } catch (e) {}
+        return "";
+      }
+
+      function getActiveSyncTransport() {
+        const customRaw = getStoredCustomSyncDbUrl();
+        if (customRaw) {
+          const check = validateSyncDbUrl(customRaw);
+          if (!check.ok) {
+            return { kind: "rtdb-rest", ok: false, isCustom: true, reason: check.reason, url: "" };
+          }
+          return { kind: "rtdb-rest", ok: true, isCustom: true, reason: "", url: check.url };
+        }
+        const defCheck = validateSyncDbUrl(FIREBASE_DB_URL);
+        if (!defCheck.ok) {
+          return { kind: "rtdb-sdk", ok: false, isCustom: false, reason: defCheck.reason, url: "" };
+        }
+        return { kind: "rtdb-sdk", ok: true, isCustom: false, reason: "", url: defCheck.url };
+      }
+
       function getConfiguredSyncDbUrl() {
-        const raw = (typeof window !== "undefined" && typeof window.__INVOICE_STUDIO_SYNC_URL__ === "string")
-          ? window.__INVOICE_STUDIO_SYNC_URL__
-          : FIREBASE_DB_URL;
-        return validateSyncDbUrl(raw);
+        const t = getActiveSyncTransport();
+        return { ok: t.ok, reason: t.reason, url: t.url, isCustom: Boolean(t.isCustom) };
+      }
+
+      function hasActiveCloudSync() {
+        return getActiveSyncTransport().ok;
+      }
+
+      function classifySyncError(err) {
+        if (!err) return "";
+        const code = String(err.code || "").toLowerCase();
+        const msg = String(err.message || err || "").toLowerCase();
+        if (msg === "payload_too_large") {
+          return "Shop data exceeds the cloud sync size limit. Remove large images or old backups.";
+        }
+        if (msg === "db_url_insecure" || msg === "db_url_empty") {
+          return "Custom Cloud Sync Server URL must use HTTPS (https://...).";
+        }
+        if (msg === "sdk_unavailable") {
+          return "Cloud Sync is currently offline (Firebase SDK could not load). Offline billing continues normally.";
+        }
+        if (
+          code.includes("app-check") ||
+          code.includes("appcheck") ||
+          msg.includes("app check") ||
+          msg.includes("app-check") ||
+          msg.includes("recaptcha") ||
+          msg.includes("unauthorized-domain") ||
+          msg.includes("attestation")
+        ) {
+          return "Cloud Sync blocked by Firebase App Check on this domain or network. Offline billing still works normally.";
+        }
+        if (
+          code.includes("permission_denied") ||
+          code.includes("permission-denied") ||
+          msg.includes("permission_denied") ||
+          msg.includes("permission denied") ||
+          err.status === 401 ||
+          err.status === 403
+        ) {
+          return "Cloud Sync access denied by server security or App Check. Verify this domain is authorized or use a custom sync URL. Offline billing continues normally.";
+        }
+        if (
+          msg.includes("network") ||
+          msg.includes("failed to fetch") ||
+          msg.includes("offline") ||
+          msg.includes("disconnected") ||
+          msg.includes("timeout")
+        ) {
+          return "Cloud Sync is temporarily offline. Your bills are saved safely on this device and will sync when back online.";
+        }
+        return "Cloud Sync could not reach the server right now. Offline billing continues normally.";
+      }
+
+      function setSyncStatusError(msg) {
+        const banner = typeof document !== "undefined" ? document.getElementById("syncErrorBanner") : null;
+        if (!banner) return;
+        const clean = String(msg || "").trim();
+        if (clean) {
+          banner.textContent = clean;
+          banner.hidden = false;
+        } else {
+          banner.textContent = "";
+          banner.hidden = true;
+        }
+      }
+
+      function getDefaultRtdbSdk() {
+        return typeof window !== "undefined" && window.__INVOICE_STUDIO_RTDB_SDK__
+          ? window.__INVOICE_STUDIO_RTDB_SDK__
+          : null;
+      }
+
+      async function waitForDefaultRtdbSdk(timeoutMs) {
+        const sdk = getDefaultRtdbSdk();
+        if (sdk && sdk.isReady) return sdk;
+        if (!sdk || !sdk.loading) {
+          const err = new Error("SDK_UNAVAILABLE");
+          if (sdk && sdk.initError) err.cause = sdk.initError;
+          throw err;
+        }
+        return new Promise(function (resolve, reject) {
+          let settled = false;
+          const finish = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            if (typeof window !== "undefined") {
+              window.removeEventListener("invoice-studio-rtdb-sdk-ready", onReady);
+            }
+            const cur = getDefaultRtdbSdk();
+            if (cur && cur.isReady) {
+              resolve(cur);
+            } else {
+              const err = new Error("SDK_UNAVAILABLE");
+              if (cur && cur.initError) err.cause = cur.initError;
+              reject(err);
+            }
+          };
+          const onReady = function () { finish(); };
+          const timer = setTimeout(finish, Math.max(500, Number(timeoutMs) || 6000));
+          if (typeof window !== "undefined") {
+            window.addEventListener("invoice-studio-rtdb-sdk-ready", onReady);
+          }
+        });
       }
 
       async function syncRestFetch(relPath, method, bodyObj) {
-        const urlCheck = getConfiguredSyncDbUrl();
-        if (!urlCheck.ok) {
-          throw new Error(urlCheck.reason === "empty" ? "DB_URL_EMPTY" : "DB_URL_INSECURE");
+        const t = getActiveSyncTransport();
+        if (!t.ok) {
+          throw new Error(t.reason === "empty" ? "DB_URL_EMPTY" : "DB_URL_INSECURE");
         }
         const cleanPath = String(relPath || "").startsWith("/") ? relPath : `/${relPath}`;
         const opts = {
@@ -10355,7 +10692,7 @@
           opts.headers = { "Content-Type": "application/json" };
           opts.body = JSON.stringify(bodyObj);
         }
-        const resp = await fetch(`${urlCheck.url}${cleanPath}`, opts);
+        const resp = await fetch(`${t.url}${cleanPath}`, opts);
         if (!resp.ok) {
           const err = new Error(`HTTP_${resp.status}`);
           err.status = resp.status;
@@ -10364,6 +10701,116 @@
         const txt = await resp.text();
         if (!txt || txt === "null") return null;
         return sanitizeParsedJson(JSON.parse(txt));
+      }
+
+      async function syncRtdbOp(sdkMethod, dbPath, payloadObj, restMethod) {
+        const t = getActiveSyncTransport();
+        if (!t.ok) {
+          throw new Error(t.reason === "empty" ? "DB_URL_EMPTY" : "DB_URL_INSECURE");
+        }
+        const normalizedPath = String(dbPath || "").replace(/^\/+/, "");
+        if (t.kind === "rtdb-sdk") {
+          const sdk = await waitForDefaultRtdbSdk(6000);
+          if (sdkMethod === "get") {
+            const raw = await sdk.getPath(normalizedPath);
+            return raw === null || raw === undefined ? null : sanitizeParsedJson(raw);
+          }
+          if (sdkMethod === "set") {
+            await sdk.setPath(normalizedPath, payloadObj);
+            return null;
+          }
+          if (sdkMethod === "update") {
+            await sdk.updatePath(normalizedPath, payloadObj);
+            return null;
+          }
+          if (sdkMethod === "remove") {
+            await sdk.removePath(normalizedPath);
+            return null;
+          }
+          throw new Error("UNKNOWN_RTDB_OP");
+        }
+        return syncRestFetch(`/${normalizedPath}.json`, restMethod || "GET", payloadObj);
+      }
+
+      async function cloudGetMeta(roomHash) {
+        return syncRtdbOp("get", `shops/${roomHash}/meta`, undefined, "GET");
+      }
+
+      async function cloudCreateRoom(roomHash, metaObj, vaultEnvelope) {
+        await syncRtdbOp("set", `shops/${roomHash}/meta`, metaObj, "PUT");
+        await syncRtdbOp("set", `shops/${roomHash}/vault`, vaultEnvelope, "PUT");
+      }
+
+      async function cloudGetVault(roomHash) {
+        return syncRtdbOp("get", `shops/${roomHash}/vault`, undefined, "GET");
+      }
+
+      async function cloudPushVault(roomHash, vaultEnvelope, nextVer) {
+        const now = Date.now();
+        await syncRtdbOp("set", `shops/${roomHash}/vault`, vaultEnvelope, "PUT");
+        await syncRtdbOp("update", `shops/${roomHash}/meta`, { vaultVersion: nextVer, updatedAt: now }, "PATCH");
+      }
+
+      async function cloudSubmitPendingDevice(roomHash, devId, reqObj) {
+        await syncRtdbOp("set", `shops/${roomHash}/meta/pendingDevices/${devId}`, reqObj, "PUT");
+      }
+
+      async function cloudDeletePendingDevice(roomHash, devId) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("remove", `shops/${roomHash}/meta/pendingDevices/${devId}`, undefined, "DELETE");
+      }
+
+      async function cloudPruneExpiredPending(roomHash, expiredIds) {
+        if (!Array.isArray(expiredIds) || !expiredIds.length || !hasActiveCloudSync()) return;
+        const patchNulls = {};
+        expiredIds.forEach(function (id) { patchNulls[id] = null; });
+        await syncRtdbOp("update", `shops/${roomHash}/meta/pendingDevices`, patchNulls, "PATCH");
+      }
+
+      async function cloudApproveDevice(roomHash, devId, devObj) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("set", `shops/${roomHash}/meta/devices/${devId}`, devObj, "PUT");
+        await syncRtdbOp("remove", `shops/${roomHash}/meta/pendingDevices/${devId}`, undefined, "DELETE");
+      }
+
+      async function cloudRejectDevice(roomHash, devId, revokedObj) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("set", `shops/${roomHash}/meta/revokedDevices/${devId}`, revokedObj, "PUT");
+        await syncRtdbOp("remove", `shops/${roomHash}/meta/pendingDevices/${devId}`, undefined, "DELETE");
+      }
+
+      async function cloudKickDevice(roomHash, devId, revokedObj) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("remove", `shops/${roomHash}/meta/devices/${devId}`, undefined, "DELETE");
+        await syncRtdbOp("set", `shops/${roomHash}/meta/revokedDevices/${devId}`, revokedObj, "PUT");
+      }
+
+      async function cloudUpsertOwnDevice(roomHash, devId, devObj) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("set", `shops/${roomHash}/meta/devices/${devId}`, devObj, "PUT");
+      }
+
+      async function cloudRemoveOwnDevice(roomHash, devId) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("remove", `shops/${roomHash}/meta/devices/${devId}`, undefined, "DELETE");
+      }
+
+      async function cloudUpdateToggles(roomHash, requireApproval, lockNewDevices) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp(
+          "update",
+          `shops/${roomHash}/meta`,
+          {
+            requireApproval: Boolean(requireApproval),
+            lockNewDevices: Boolean(lockNewDevices)
+          },
+          "PATCH"
+        );
+      }
+
+      async function cloudDeleteRoom(roomHash) {
+        if (!hasActiveCloudSync()) return;
+        await syncRtdbOp("remove", `shops/${roomHash}`, undefined, "DELETE");
       }
 
       function buildSyncVaultSnapshot() {
@@ -10420,14 +10867,51 @@
           clearInterval(syncPollTimer);
           syncPollTimer = null;
         }
+        if (typeof syncRealtimeUnsub === "function") {
+          try { syncRealtimeUnsub(); } catch (e) {}
+          syncRealtimeUnsub = null;
+        }
+        syncRealtimeRoomHash = "";
       }
 
       function startSyncPolling() {
         stopSyncPolling();
         if (!syncState) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff" && syncState.mode !== "pending") return;
-        if (!getConfiguredSyncDbUrl().ok) return;
+        if (!hasActiveCloudSync() || !syncState.connectedRoomHash) return;
         if (typeof document !== "undefined" && document.hidden) return;
+
+        const t = getActiveSyncTransport();
+        const roomHash = syncState.connectedRoomHash;
+
+        if (t.kind === "rtdb-sdk") {
+          const sdk = getDefaultRtdbSdk();
+          if (sdk && sdk.isReady && typeof sdk.watchPath === "function") {
+            syncRealtimeRoomHash = roomHash;
+            syncRealtimeUnsub = sdk.watchPath(
+              `shops/${roomHash}/meta`,
+              function (rawMeta) {
+                const meta = rawMeta === null || rawMeta === undefined ? null : sanitizeParsedJson(rawMeta);
+                handleRemoteMetaSnapshot(meta);
+              },
+              function (err) {
+                setSyncStatusError(classifySyncError(err));
+              }
+            );
+            // Heartbeat & 5-min pending expiry housekeeping timer while real-time listener is attached
+            syncPollTimer = setInterval(function () {
+              if (typeof document !== "undefined" && document.hidden) return;
+              if (syncState && syncState.metaCache) {
+                handleRemoteMetaSnapshot(syncState.metaCache);
+              }
+            }, 15000);
+            return;
+          }
+          // SDK still loading asynchronously — listener will attach automatically on "invoice-studio-rtdb-sdk-ready"
+          return;
+        }
+
+        // Custom HTTPS URL override uses periodic HTTPS REST polling
         syncPollTimer = setInterval(function () {
           if (typeof document !== "undefined" && document.hidden) return;
           pollSyncMetaTick();
@@ -10438,7 +10922,7 @@
         if (!syncState) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff") return;
         if (isApplyingRemoteSync) return;
-        if (!getConfiguredSyncDbUrl().ok) return;
+        if (!hasActiveCloudSync()) return;
         clearTimeout(syncPushTimer);
         syncPushTimer = setTimeout(function () {
           pushEncryptedVault();
@@ -10450,6 +10934,7 @@
         clearTimeout(syncPushTimer);
         clearActiveCryptoKey();
         syncPinVisible = false;
+        setSyncStatusError("");
 
         isApplyingRemoteSync = true;
         try {
@@ -10495,14 +10980,14 @@
       async function pushEncryptedVault() {
         if (!syncState || isApplyingRemoteSync) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff") return;
-        if (!getConfiguredSyncDbUrl().ok || !syncState.connectedRoomHash) return;
+        if (!hasActiveCloudSync() || !syncState.connectedRoomHash) return;
         if (!hasWebCryptoSubtle()) {
           toast("Live E2E sync requires HTTPS");
           return;
         }
         const roomHash = syncState.connectedRoomHash;
         try {
-          const meta = await syncRestFetch(`/shops/${roomHash}/meta.json`, "GET");
+          const meta = await cloudGetMeta(roomHash);
           if (syncState.mode === "staff") {
             if (isDeviceRevokedInMeta(meta, syncState.deviceId, syncState.connectedSyncSalt)) {
               wipeSyncedDataAndResetToPrivate("Disconnected by shop owner");
@@ -10522,7 +11007,7 @@
 
           const remoteVer = Math.max(0, parseInt(meta && meta.vaultVersion, 10) || 0);
           if (remoteVer > syncState.localVaultVersion) {
-            const remoteVault = await syncRestFetch(`/shops/${roomHash}/vault.json`, "GET");
+            const remoteVault = await cloudGetVault(roomHash);
             if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
               const decrypted = await decryptVaultPayload(remoteVault, key);
               applyMergedRemoteStore(decrypted);
@@ -10533,33 +11018,37 @@
           const nextVer = Math.max(remoteVer, syncState.localVaultVersion) + 1;
           const snapshot = buildSyncVaultSnapshot();
           const envelope = await encryptVaultPayload(snapshot, key, nextVer, syncState.deviceId);
-          await syncRestFetch(`/shops/${roomHash}/vault.json`, "PUT", envelope);
-          await syncRestFetch(`/shops/${roomHash}/meta.json`, "PATCH", {
-            vaultVersion: nextVer,
-            updatedAt: Date.now()
-          });
+          await cloudPushVault(roomHash, envelope, nextVer);
           syncState.localVaultVersion = nextVer;
           saveSyncState();
+          setSyncStatusError("");
         } catch (err) {
+          const msg = classifySyncError(err);
+          setSyncStatusError(msg);
           if (err && err.message === "PAYLOAD_TOO_LARGE") {
-            toast("Shop data exceeds 2 MB sync limit. Remove large images or old backups.");
+            toast("Shop data exceeds cloud sync size limit. Remove large images or old backups.");
           }
         }
       }
 
-      async function pollSyncMetaTick() {
-        if (isSyncTickInFlight || !syncState) return;
+      async function handleRemoteMetaSnapshot(meta) {
+        if (!syncState) return;
         if (syncState.mode !== "owner" && syncState.mode !== "staff" && syncState.mode !== "pending") return;
-        if (!getConfiguredSyncDbUrl().ok || !syncState.connectedRoomHash) return;
+        if (!syncState.connectedRoomHash) return;
+        if (isSyncTickInFlight) {
+          hasQueuedRemoteMeta = true;
+          queuedRemoteMeta = meta;
+          return;
+        }
 
         isSyncTickInFlight = true;
         const roomHash = syncState.connectedRoomHash;
         const now = Date.now();
         try {
-          const meta = await syncRestFetch(`/shops/${roomHash}/meta.json`, "GET");
+          setSyncStatusError("");
 
           if (syncState.mode === "pending") {
-            // Staff phone NEVER fetches or decrypts /vault.json while pending approval!
+            // Staff phone NEVER fetches or decrypts /vault until approved!
             const elapsed = now - (Number(syncState.pendingRequestedAt) || 0);
             if (!meta || elapsed > SYNC_PENDING_TTL_MS || (meta.revokedDevices && meta.revokedDevices[syncState.deviceId])) {
               stopSyncPolling();
@@ -10588,7 +11077,7 @@
                 syncState.connectedSyncPin,
                 meta.syncSalt
               );
-              const remoteVault = await syncRestFetch(`/shops/${roomHash}/vault.json`, "GET");
+              const remoteVault = await cloudGetVault(roomHash);
               if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
                 const decrypted = await decryptVaultPayload(remoteVault, key);
                 applyMergedRemoteStore(decrypted);
@@ -10635,8 +11124,11 @@
             }
             if (now - (syncState.lastHeartbeatAt || 0) >= 25000) {
               syncState.lastHeartbeatAt = now;
-              syncRestFetch(`/shops/${roomHash}/meta/devices/${syncState.deviceId}.json`, "PATCH", {
-                name: syncState.deviceName,
+              const existingSelf = (meta.devices && meta.devices[syncState.deviceId]) || {};
+              cloudUpsertOwnDevice(roomHash, syncState.deviceId, {
+                name: syncState.deviceName || detectDefaultDeviceName(),
+                role: "staff",
+                joinedAt: existingSelf.joinedAt || now,
                 lastActive: now
               }).catch(function () {});
             }
@@ -10648,7 +11140,7 @@
                 syncState.connectedSyncPin,
                 syncState.connectedSyncSalt
               );
-              const remoteVault = await syncRestFetch(`/shops/${roomHash}/vault.json`, "GET");
+              const remoteVault = await cloudGetVault(roomHash);
               if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
                 const decrypted = await decryptVaultPayload(remoteVault, key);
                 applyMergedRemoteStore(decrypted);
@@ -10673,16 +11165,16 @@
             // Auto-expire pending device requests older than 5 minutes
             const pruned = pruneExpiredPendingDevices(meta.pendingDevices, now, SYNC_PENDING_TTL_MS);
             if (pruned.expiredIds.length > 0) {
-              const patchNulls = {};
-              pruned.expiredIds.forEach(function (id) { patchNulls[id] = null; });
-              syncRestFetch(`/shops/${roomHash}/meta/pendingDevices.json`, "PATCH", patchNulls).catch(function () {});
+              cloudPruneExpiredPending(roomHash, pruned.expiredIds).catch(function () {});
               meta.pendingDevices = pruned.active;
             }
             if (now - (syncState.lastHeartbeatAt || 0) >= 25000) {
               syncState.lastHeartbeatAt = now;
-              syncRestFetch(`/shops/${roomHash}/meta/devices/${syncState.deviceId}.json`, "PATCH", {
-                name: syncState.deviceName,
+              const existingOwn = (meta.devices && meta.devices[syncState.deviceId]) || {};
+              cloudUpsertOwnDevice(roomHash, syncState.deviceId, {
+                name: syncState.deviceName || detectDefaultDeviceName(),
                 role: "owner",
+                joinedAt: existingOwn.joinedAt || now,
                 lastActive: now
               }).catch(function () {});
             }
@@ -10694,7 +11186,7 @@
                 syncState.ownSyncPin,
                 syncState.ownSyncSalt
               );
-              const remoteVault = await syncRestFetch(`/shops/${roomHash}/vault.json`, "GET");
+              const remoteVault = await cloudGetVault(roomHash);
               if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
                 const decrypted = await decryptVaultPayload(remoteVault, key);
                 applyMergedRemoteStore(decrypted);
@@ -10705,9 +11197,27 @@
             renderSyncUI();
           }
         } catch (err) {
-          // Transient offline/network error — keep local data safe and retry on next poll tick
+          setSyncStatusError(classifySyncError(err));
         } finally {
           isSyncTickInFlight = false;
+          if (hasQueuedRemoteMeta) {
+            const nextMeta = queuedRemoteMeta;
+            hasQueuedRemoteMeta = false;
+            queuedRemoteMeta = null;
+            handleRemoteMetaSnapshot(nextMeta);
+          }
+        }
+      }
+
+      async function pollSyncMetaTick() {
+        if (isSyncTickInFlight || !syncState) return;
+        if (syncState.mode !== "owner" && syncState.mode !== "staff" && syncState.mode !== "pending") return;
+        if (!hasActiveCloudSync() || !syncState.connectedRoomHash) return;
+        try {
+          const meta = await cloudGetMeta(syncState.connectedRoomHash);
+          await handleRemoteMetaSnapshot(meta);
+        } catch (err) {
+          setSyncStatusError(classifySyncError(err));
         }
       }
 
@@ -10717,19 +11227,16 @@
           toast("Owner permission required");
           return;
         }
-        const urlCheck = getConfiguredSyncDbUrl();
-        if (!urlCheck.ok) {
-          toast(
-            urlCheck.reason === "empty"
-              ? "Add your free HTTPS Firebase Database URL in app config to enable live multi-phone sync"
-              : "Firebase Database URL must use HTTPS"
-          );
+        const transport = getActiveSyncTransport();
+        if (!transport.ok) {
+          toast("Cloud Sync Server URL must use HTTPS (https://...)");
           return;
         }
         if (!hasWebCryptoSubtle()) {
           toast("Live E2E sync requires HTTPS");
           return;
         }
+        setSyncStatusError("");
         try {
           const now = Date.now();
           const roomHash = await computeRoomHash(syncState.ownShopCode, syncState.ownSyncPin);
@@ -10759,8 +11266,7 @@
             pendingDevices: {},
             revokedDevices: {}
           };
-          await syncRestFetch(`/shops/${roomHash}/meta.json`, "PUT", metaObj);
-          await syncRestFetch(`/shops/${roomHash}/vault.json`, "PUT", envelope);
+          await cloudCreateRoom(roomHash, metaObj, envelope);
 
           syncState.mode = "owner";
           syncState.ownerDeviceId = syncState.deviceId;
@@ -10777,11 +11283,9 @@
           startSyncPolling();
           toast(`Live Sync started · Shop #${syncState.ownShopCode}`);
         } catch (err) {
-          if (err && err.message === "PAYLOAD_TOO_LARGE") {
-            toast("Shop data exceeds 2 MB sync limit");
-          } else {
-            toast("Could not start live sync. Check internet connection & Database URL.");
-          }
+          const friendly = classifySyncError(err);
+          setSyncStatusError(friendly);
+          toast(friendly || "Could not start live sync. Offline billing continues normally.");
         }
       }
 
@@ -10790,7 +11294,7 @@
         const remSec = getConnectLockoutRemainingSec(syncState);
         if (remSec > 0) {
           updateLockoutCountdownUI();
-          toast(`Too many failed attempts. Try again in ${remSec}s`);
+          toast(`Locked: ${remSec}s — Too many failed attempts.`);
           return;
         }
         const codeEl = document.getElementById("syncJoinCode");
@@ -10798,13 +11302,9 @@
         const code = String(codeEl ? codeEl.value : "").replace(/\D+/g, "").trim();
         const pin = String(pinEl ? pinEl.value : "").replace(/\D+/g, "").trim();
 
-        const urlCheck = getConfiguredSyncDbUrl();
-        if (!urlCheck.ok) {
-          toast(
-            urlCheck.reason === "empty"
-              ? "Add your free HTTPS Firebase Database URL in app config to enable live multi-phone sync"
-              : "Firebase Database URL must use HTTPS"
-          );
+        const transport = getActiveSyncTransport();
+        if (!transport.ok) {
+          toast("Cloud Sync Server URL must use HTTPS (https://...)");
           return;
         }
         if (!isValidSixDigit(code) || !isValidSixDigit(pin)) {
@@ -10820,15 +11320,16 @@
           return;
         }
 
+        setSyncStatusError("");
         try {
           const roomHash = await computeRoomHash(code, pin);
-          const meta = await syncRestFetch(`/shops/${roomHash}/meta.json`, "GET");
+          const meta = await cloudGetMeta(roomHash);
           if (!meta || !meta.ownerDeviceId || !meta.syncSalt) {
             const res = recordFailedConnectAttempt(syncState);
             saveSyncState();
             updateLockoutCountdownUI();
             if (res.locked) {
-              toast(`Too many failed attempts. Locked for ${res.remainingSec}s.`);
+              toast(`Locked: ${res.remainingSec}s — Too many failed attempts.`);
             } else {
               toast(`Invalid Shop Code or PIN (${res.attempts}/${SYNC_LOCKOUT_MAX_ATTEMPTS})`);
             }
@@ -10842,7 +11343,7 @@
 
           const alreadyApproved = Boolean(meta.devices && meta.devices[syncState.deviceId]);
           if (meta.lockNewDevices && !alreadyApproved) {
-            toast("Shop owner has locked new devices");
+            toast("Shop owner has locked new connections");
             return;
           }
 
@@ -10854,7 +11355,7 @@
           const now = Date.now();
           if (alreadyApproved || meta.requireApproval === false) {
             if (!alreadyApproved) {
-              await syncRestFetch(`/shops/${roomHash}/meta/devices/${syncState.deviceId}.json`, "PUT", {
+              await cloudUpsertOwnDevice(roomHash, syncState.deviceId, {
                 name: syncState.deviceName || detectDefaultDeviceName(),
                 role: "staff",
                 joinedAt: now,
@@ -10862,11 +11363,18 @@
               });
             }
             const key = await getOrDeriveActiveCryptoKey(code, pin, meta.syncSalt);
-            const remoteVault = await syncRestFetch(`/shops/${roomHash}/vault.json`, "GET");
+            const remoteVault = await cloudGetVault(roomHash);
             if (remoteVault && remoteVault.iv && remoteVault.ciphertext) {
               const decrypted = await decryptVaultPayload(remoteVault, key);
               applyMergedRemoteStore(decrypted);
             }
+            if (!meta.devices) meta.devices = {};
+            meta.devices[syncState.deviceId] = {
+              name: syncState.deviceName || detectDefaultDeviceName(),
+              role: "staff",
+              joinedAt: now,
+              lastActive: now
+            };
             syncState.mode = "staff";
             syncState.connectedShopCode = code;
             syncState.connectedSyncPin = pin;
@@ -10885,8 +11393,8 @@
             startSyncPolling();
             toast(`Connected to Shop #${code}`);
           } else {
-            // Submit approval request ONLY — NEVER download or decrypt /vault.json before approval!
-            await syncRestFetch(`/shops/${roomHash}/meta/pendingDevices/${syncState.deviceId}.json`, "PUT", {
+            // Submit approval request ONLY — NEVER download or decrypt /vault before approval!
+            await cloudSubmitPendingDevice(roomHash, syncState.deviceId, {
               name: syncState.deviceName || detectDefaultDeviceName(),
               requestedAt: now
             });
@@ -10907,7 +11415,9 @@
             toast("Waiting for Owner Approval…");
           }
         } catch (err) {
-          toast("Could not connect to shop. Check network & Database URL.");
+          const friendly = classifySyncError(err);
+          setSyncStatusError(friendly);
+          toast(friendly || "Could not connect to shop. Offline billing continues normally.");
         }
       }
 
@@ -10921,19 +11431,14 @@
         const req = syncState.metaCache && syncState.metaCache.pendingDevices && syncState.metaCache.pendingDevices[devId];
         const devName = (req && req.name) ? String(req.name) : "Connected Phone";
         const now = Date.now();
+        const devObj = { name: devName, role: "staff", joinedAt: now, lastActive: now };
         try {
-          if (getConfiguredSyncDbUrl().ok) {
-            await syncRestFetch(`/shops/${roomHash}/meta/devices/${devId}.json`, "PUT", {
-              name: devName,
-              role: "staff",
-              joinedAt: now,
-              lastActive: now
-            });
-            await syncRestFetch(`/shops/${roomHash}/meta/pendingDevices/${devId}.json`, "DELETE");
+          if (hasActiveCloudSync()) {
+            await cloudApproveDevice(roomHash, devId, devObj);
           }
           if (syncState.metaCache) {
             if (!syncState.metaCache.devices) syncState.metaCache.devices = {};
-            syncState.metaCache.devices[devId] = { name: devName, role: "staff", joinedAt: now, lastActive: now };
+            syncState.metaCache.devices[devId] = devObj;
             if (syncState.metaCache.pendingDevices) delete syncState.metaCache.pendingDevices[devId];
           }
           saveSyncState();
@@ -10951,12 +11456,16 @@
         }
         if (!devId) return;
         const roomHash = syncState.connectedRoomHash;
+        const now = Date.now();
+        const revokedObj = { revokedAt: now };
         try {
-          if (roomHash && getConfiguredSyncDbUrl().ok) {
-            await syncRestFetch(`/shops/${roomHash}/meta/pendingDevices/${devId}.json`, "DELETE");
+          if (roomHash && hasActiveCloudSync()) {
+            await cloudRejectDevice(roomHash, devId, revokedObj);
           }
-          if (syncState.metaCache && syncState.metaCache.pendingDevices) {
-            delete syncState.metaCache.pendingDevices[devId];
+          if (syncState.metaCache) {
+            if (syncState.metaCache.pendingDevices) delete syncState.metaCache.pendingDevices[devId];
+            if (!syncState.metaCache.revokedDevices) syncState.metaCache.revokedDevices = {};
+            syncState.metaCache.revokedDevices[devId] = revokedObj;
           }
           saveSyncState();
           renderSyncUI();
@@ -10978,15 +11487,15 @@
         const roomHash = syncState.connectedRoomHash;
         const devName = (syncState.metaCache && syncState.metaCache.devices && syncState.metaCache.devices[devId]?.name) || "Device";
         const now = Date.now();
+        const revokedObj = { revokedAt: now };
         try {
-          if (roomHash && getConfiguredSyncDbUrl().ok) {
-            await syncRestFetch(`/shops/${roomHash}/meta/devices/${devId}.json`, "DELETE");
-            await syncRestFetch(`/shops/${roomHash}/meta/revokedDevices/${devId}.json`, "PUT", { revokedAt: now });
+          if (roomHash && hasActiveCloudSync()) {
+            await cloudKickDevice(roomHash, devId, revokedObj);
           }
           if (syncState.metaCache) {
             if (syncState.metaCache.devices) delete syncState.metaCache.devices[devId];
             if (!syncState.metaCache.revokedDevices) syncState.metaCache.revokedDevices = {};
-            syncState.metaCache.revokedDevices[devId] = { revokedAt: now };
+            syncState.metaCache.revokedDevices[devId] = revokedObj;
           }
           saveSyncState();
           renderSyncUI();
@@ -11007,11 +11516,8 @@
           syncState.metaCache.lockNewDevices = syncState.lockNewDevices;
         }
         saveSyncState();
-        if (syncState.mode === "owner" && syncState.connectedRoomHash && getConfiguredSyncDbUrl().ok) {
-          syncRestFetch(`/shops/${syncState.connectedRoomHash}/meta.json`, "PATCH", {
-            requireApproval: syncState.requireApproval,
-            lockNewDevices: syncState.lockNewDevices
-          }).catch(function () {});
+        if (syncState.mode === "owner" && syncState.connectedRoomHash && hasActiveCloudSync()) {
+          cloudUpdateToggles(syncState.connectedRoomHash, syncState.requireApproval, syncState.lockNewDevices).catch(function () {});
         }
       }
 
@@ -11027,9 +11533,9 @@
         clearActiveCryptoKey();
         syncPinVisible = false;
 
-        if (wasHosting && oldRoomHash && getConfiguredSyncDbUrl().ok) {
+        if (wasHosting && oldRoomHash && hasActiveCloudSync()) {
           try {
-            await syncRestFetch(`/shops/${oldRoomHash}.json`, "DELETE");
+            await cloudDeleteRoom(oldRoomHash);
           } catch (e) {}
         }
 
@@ -11046,7 +11552,7 @@
         saveSyncState();
         renderSyncUI();
 
-        if (wasHosting && getConfiguredSyncDbUrl().ok && hasWebCryptoSubtle()) {
+        if (wasHosting && hasActiveCloudSync() && hasWebCryptoSubtle()) {
           await enableOwnerLiveSync();
           toast("Rotated Shop Code, PIN & encryption key (old devices revoked)");
         } else {
@@ -11057,16 +11563,17 @@
       async function disconnectCurrentShop() {
         if (!syncState || syncState.mode === "local") return;
         const roomHash = syncState.connectedRoomHash;
+        setSyncStatusError("");
         if (syncState.mode === "staff") {
-          if (roomHash && getConfiguredSyncDbUrl().ok) {
-            syncRestFetch(`/shops/${roomHash}/meta/devices/${syncState.deviceId}.json`, "DELETE").catch(function () {});
+          if (roomHash && hasActiveCloudSync()) {
+            cloudRemoveOwnDevice(roomHash, syncState.deviceId).catch(function () {});
           }
           wipeSyncedDataAndResetToPrivate("Disconnected from shared shop");
           return;
         }
         if (syncState.mode === "pending") {
-          if (roomHash && getConfiguredSyncDbUrl().ok) {
-            syncRestFetch(`/shops/${roomHash}/meta/pendingDevices/${syncState.deviceId}.json`, "DELETE").catch(function () {});
+          if (roomHash && hasActiveCloudSync()) {
+            cloudDeletePendingDevice(roomHash, syncState.deviceId).catch(function () {});
           }
           stopSyncPolling();
           clearActiveCryptoKey();
@@ -11108,7 +11615,7 @@
         const remSec = getConnectLockoutRemainingSec(syncState);
         if (remSec > 0) {
           if (noticeEl) {
-            noticeEl.textContent = `Too many failed attempts. Connect & Sync locked for ${remSec}s.`;
+            noticeEl.textContent = `Locked: ${remSec}s — Too many failed attempts.`;
             noticeEl.hidden = false;
           }
           if (btnConnect) btnConnect.disabled = true;
@@ -11127,7 +11634,7 @@
                 }
                 if (btnConnect) btnConnect.disabled = false;
               } else if (noticeEl) {
-                noticeEl.textContent = `Too many failed attempts. Connect & Sync locked for ${left}s.`;
+                noticeEl.textContent = `Locked: ${left}s — Too many failed attempts.`;
               }
             }, 1000);
           }
@@ -11291,6 +11798,25 @@
         // Connect to Another Phone's Shop card (shown when Local Only)
         if (connectCard) {
           connectCard.hidden = mode !== "local";
+        }
+
+        // Collapsible Cloud Sync Server Setup (Optional) indicator
+        const serverModeLabel = document.getElementById("syncServerModeLabel");
+        const customUrlInput = document.getElementById("syncCustomDbUrl");
+        const activeTransport = getActiveSyncTransport();
+        if (serverModeLabel) {
+          serverModeLabel.classList.remove("custom");
+          if (activeTransport.isCustom && activeTransport.ok) {
+            serverModeLabel.textContent = "Custom Server";
+            serverModeLabel.classList.add("custom");
+          } else {
+            serverModeLabel.textContent = "Default Server · App Check";
+          }
+        }
+        if (customUrlInput && document.activeElement !== customUrlInput) {
+          let storedVal = "";
+          try { storedVal = localStorage.getItem(SYNC_CUSTOM_DB_URL_LS) || ""; } catch (e) {}
+          customUrlInput.value = storedVal;
         }
 
         updateLockoutCountdownUI();
@@ -13144,9 +13670,12 @@
             syncState.deviceName = trimmed;
             syncDeviceNameEl.value = trimmed;
             saveSyncState();
-            if ((syncState.mode === "owner" || syncState.mode === "staff") && syncState.connectedRoomHash && getConfiguredSyncDbUrl().ok) {
-              syncRestFetch(`/shops/${syncState.connectedRoomHash}/meta/devices/${syncState.deviceId}.json`, "PATCH", {
+            if ((syncState.mode === "owner" || syncState.mode === "staff") && syncState.connectedRoomHash && hasActiveCloudSync()) {
+              const existingSelf = (syncState.metaCache && syncState.metaCache.devices && syncState.metaCache.devices[syncState.deviceId]) || {};
+              cloudUpsertOwnDevice(syncState.connectedRoomHash, syncState.deviceId, {
                 name: trimmed,
+                role: syncState.mode === "owner" ? "owner" : "staff",
+                joinedAt: existingSelf.joinedAt || Date.now(),
                 lastActive: Date.now()
               }).catch(function () {});
             }
@@ -13282,6 +13811,94 @@
           });
         }
 
+        const syncCustomDbUrlEl = document.getElementById("syncCustomDbUrl");
+        const syncServerUrlMsg = document.getElementById("syncServerUrlMsg");
+        function setSyncServerUrlError(msg) {
+          if (!syncServerUrlMsg) return;
+          if (msg) {
+            syncServerUrlMsg.textContent = msg;
+            syncServerUrlMsg.hidden = false;
+          } else {
+            syncServerUrlMsg.textContent = "";
+            syncServerUrlMsg.hidden = true;
+          }
+        }
+        if (syncCustomDbUrlEl) {
+          syncCustomDbUrlEl.addEventListener("input", function () {
+            setSyncServerUrlError("");
+          });
+        }
+
+        const btnSaveSyncDbUrl = document.getElementById("btnSaveSyncDbUrl");
+        if (btnSaveSyncDbUrl) {
+          btnSaveSyncDbUrl.addEventListener("click", function () {
+            const inp = document.getElementById("syncCustomDbUrl");
+            const raw = String(inp ? inp.value : "").trim();
+            if (!raw) {
+              try { localStorage.removeItem(SYNC_CUSTOM_DB_URL_LS); } catch (e) {}
+              setSyncServerUrlError("");
+              setSyncStatusError("");
+              renderSyncUI();
+              stopSyncPolling();
+              if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+                startSyncPolling();
+              }
+              toast("Using built-in Default Server (App Check)");
+              return;
+            }
+            const check = validateSyncDbUrl(raw);
+            if (!check.ok) {
+              const errMsg = check.reason === "insecure"
+                ? "Only secure HTTPS URLs (https://...) are allowed."
+                : "Enter a valid HTTPS Realtime Database URL (e.g., https://your-db.firebasedatabase.app).";
+              setSyncServerUrlError(errMsg);
+              toast(errMsg);
+              return;
+            }
+            try { localStorage.setItem(SYNC_CUSTOM_DB_URL_LS, check.url); } catch (e) {}
+            if (inp) inp.value = check.url;
+            setSyncServerUrlError("");
+            setSyncStatusError("");
+            renderSyncUI();
+            stopSyncPolling();
+            if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+              startSyncPolling();
+              pollSyncMetaTick();
+            }
+            toast("Saved custom HTTPS Sync Server URL");
+          });
+        }
+
+        const btnResetSyncDbUrl = document.getElementById("btnResetSyncDbUrl");
+        if (btnResetSyncDbUrl) {
+          btnResetSyncDbUrl.addEventListener("click", function () {
+            try { localStorage.removeItem(SYNC_CUSTOM_DB_URL_LS); } catch (e) {}
+            const inp = document.getElementById("syncCustomDbUrl");
+            if (inp) inp.value = "";
+            setSyncServerUrlError("");
+            setSyncStatusError("");
+            renderSyncUI();
+            stopSyncPolling();
+            if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+              startSyncPolling();
+            }
+            toast("Reset to built-in Default Server (App Check)");
+          });
+        }
+
+        window.addEventListener("invoice-studio-rtdb-sdk-ready", function (ev) {
+          const ok = Boolean(ev && ev.detail && ev.detail.ok);
+          const t = getActiveSyncTransport();
+          if (t.kind === "rtdb-sdk" && syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending")) {
+            if (ok) {
+              setSyncStatusError("");
+              startSyncPolling();
+            } else {
+              setSyncStatusError(classifySyncError(new Error("SDK_UNAVAILABLE")));
+            }
+          }
+        });
+
         window.addEventListener("resize", fit);
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(fit);
@@ -13344,9 +13961,11 @@
       setPreviewFormat("a4");
       renderPreviews();
       flushPersist();
-      if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending") && getConfiguredSyncDbUrl().ok) {
+      if (syncState && (syncState.mode === "owner" || syncState.mode === "staff" || syncState.mode === "pending") && hasActiveCloudSync()) {
         startSyncPolling();
-        pollSyncMetaTick();
+        if (getActiveSyncTransport().kind === "rtdb-rest") {
+          pollSyncMetaTick();
+        }
       }
       if (isAppLockEnabled()) {
         showPinLockOverlay();
