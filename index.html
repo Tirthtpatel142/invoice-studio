@@ -6399,8 +6399,10 @@
       const sdkBridge = {
         isReady: false,
         loading: true,
+        readyPromise: null,
         appCheckConfigured: false,
         appCheckEnabled: false,
+        appCheckError: null,
         sdkVersion: FIREBASE_SDK_VERSION,
         projectId: firebaseConfig.projectId,
         databaseURL: firebaseConfig.databaseURL,
@@ -6415,6 +6417,7 @@
       const authBridge = {
         isReady: false,
         loading: true,
+        readyPromise: null,
         persistence: "browserLocalPersistence",
         initError: null,
         ensureAuth: null,
@@ -6451,71 +6454,104 @@
         };
       }
 
-      function shouldPreferRedirectAuth() {
+      const initPromise = (async () => {
         try {
-          const ua = String(navigator.userAgent || "");
-          return /FBAN|FBAV|Instagram|Line\/|WebView|; wv\)/i.test(ua);
-        } catch (e) {
-          return false;
-        }
-      }
+          const baseCdn = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
+          const [appMod, appCheckMod, dbMod, authMod] = await Promise.all([
+            import(/* @vite-ignore */ `${baseCdn}/firebase-app.js`),
+            import(/* @vite-ignore */ `${baseCdn}/firebase-app-check.js`).catch((err) => {
+              sdkBridge.appCheckError = err;
+              return null;
+            }),
+            import(/* @vite-ignore */ `${baseCdn}/firebase-database.js`),
+            import(/* @vite-ignore */ `${baseCdn}/firebase-auth.js`)
+          ]);
 
-      try {
-        const baseCdn = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
-        const [appMod, appCheckMod, dbMod, authMod] = await Promise.all([
-          import(`${baseCdn}/firebase-app.js`),
-          import(`${baseCdn}/firebase-app-check.js`),
-          import(`${baseCdn}/firebase-database.js`),
-          import(`${baseCdn}/firebase-auth.js`)
-        ]);
-
-        if (typeof appMod.setLogLevel === "function") {
-          appMod.setLogLevel("silent");
-        }
-
-        let appInstance = null;
-        let appCheckInitialized = false;
-        let databaseInstance = null;
-        let authInstance = null;
-        let persistencePromise = null;
-
-        const ensureAppAndAppCheck = () => {
-          if (!appInstance) {
-            const existingApps = typeof appMod.getApps === "function" ? appMod.getApps() : [];
-            appInstance = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(firebaseConfig);
+          if (typeof appMod.setLogLevel === "function") {
+            appMod.setLogLevel("silent");
           }
-          if (!appCheckInitialized) {
-            // Initialize Firebase App Check (reCAPTCHA Enterprise) immediately after initializeApp() and BEFORE getDatabase() and getAuth()
-            appCheckMod.initializeAppCheck(appInstance, {
-              provider: new appCheckMod.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY),
-              isTokenAutoRefreshEnabled: true
-            });
-            appCheckInitialized = true;
-            sdkBridge.appCheckEnabled = true;
-          }
-          return appInstance;
-        };
 
-        const ensureInitialized = () => {
-          if (databaseInstance) return databaseInstance;
-          const app = ensureAppAndAppCheck();
-          databaseInstance = dbMod.getDatabase(app);
-          return databaseInstance;
-        };
+          let appInstance = null;
+          let appCheckInitialized = false;
+          let databaseInstance = null;
+          let authInstance = null;
+          let persistencePromise = null;
 
-        const ensureAuth = () => {
-          if (authInstance) return authInstance;
-          const app = ensureAppAndAppCheck();
-          authInstance = authMod.getAuth(app);
-          if (!persistencePromise && typeof authMod.setPersistence === "function" && authMod.browserLocalPersistence) {
-            persistencePromise = authMod.setPersistence(authInstance, authMod.browserLocalPersistence).catch(() => {});
-          }
-          return authInstance;
-        };
+          const ensureAppAndAppCheck = () => {
+            if (!appInstance) {
+              const existingApps = typeof appMod.getApps === "function" ? appMod.getApps() : [];
+              appInstance = existingApps.length > 0 ? existingApps[0] : appMod.initializeApp(firebaseConfig);
+            }
+            if (!appCheckInitialized) {
+              appCheckInitialized = true;
+              try {
+                if (appCheckMod && typeof appCheckMod.initializeAppCheck === "function") {
+                  // Initialize Firebase App Check (reCAPTCHA Enterprise) immediately after initializeApp() and BEFORE getDatabase() and getAuth()
+                  const recaptchaProvider = new appCheckMod.ReCaptchaEnterpriseProvider(RECAPTCHA_ENTERPRISE_SITE_KEY);
+                  const origGetToken = typeof recaptchaProvider.getToken === "function"
+                    ? recaptchaProvider.getToken.bind(recaptchaProvider)
+                    : null;
+                  let appCheckInstance = null;
+                  if (origGetToken) {
+                    recaptchaProvider.getToken = async () => {
+                      try {
+                        const tok = await origGetToken();
+                        sdkBridge.appCheckEnabled = true;
+                        sdkBridge.appCheckError = null;
+                        return tok;
+                      } catch (tokErr) {
+                        sdkBridge.appCheckEnabled = false;
+                        sdkBridge.appCheckError = tokErr;
+                        const errCode = String((tokErr && tokErr.code) || "").toLowerCase();
+                        if (errCode === "appcheck/recaptcha-error" || errCode.startsWith("appcheck/")) {
+                          if (appCheckInstance && typeof appCheckMod.setTokenAutoRefreshEnabled === "function") {
+                            try { appCheckMod.setTokenAutoRefreshEnabled(appCheckInstance, false); } catch (e) {}
+                          }
+                          const nowMs = Date.now();
+                          return {
+                            token: "eyJlcnJvciI6IlVOS05PV05fRVJST1IifQ",
+                            issuedAtTimeMillis: nowMs,
+                            expireTimeMillis: nowMs + 30000
+                          };
+                        }
+                        throw tokErr;
+                      }
+                    };
+                  }
+                  appCheckInstance = appCheckMod.initializeAppCheck(appInstance, {
+                    provider: recaptchaProvider,
+                    isTokenAutoRefreshEnabled: true
+                  });
+                  sdkBridge.appCheckEnabled = true;
+                }
+              } catch (appCheckErr) {
+                sdkBridge.appCheckEnabled = false;
+                sdkBridge.appCheckError = appCheckErr;
+              }
+            }
+            return appInstance;
+          };
 
-        const cleanPath = (p) => String(p || "").replace(/^\/+/, "");
-        sdkBridge.ensureInitialized = ensureInitialized;
-        sdkBridge.appCheckConfigured = true;
+          const ensureInitialized = () => {
+            if (databaseInstance) return databaseInstance;
+            const app = ensureAppAndAppCheck();
+            databaseInstance = dbMod.getDatabase(app);
+            return databaseInstance;
+          };
+
+          const ensureAuth = () => {
+            if (authInstance) return authInstance;
+            const app = ensureAppAndAppCheck();
+            authInstance = authMod.getAuth(app);
+            if (!persistencePromise && typeof authMod.setPersistence === "function" && authMod.browserLocalPersistence) {
+              persistencePromise = authMod.setPersistence(authInstance, authMod.browserLocalPersistence).catch(() => {});
+            }
+            return authInstance;
+          };
+
+          const cleanPath = (p) => String(p || "").replace(/^\/+/, "");
+          sdkBridge.ensureInitialized = ensureInitialized;
+          sdkBridge.appCheckConfigured = true;
         sdkBridge.getPath = async (p) => {
           const database = ensureInitialized();
           const snap = await dbMod.get(dbMod.ref(database, cleanPath(p)));
@@ -6564,9 +6600,9 @@
           if (persistencePromise) await persistencePromise;
           try {
             const res = await authMod.getRedirectResult(auth);
-            return res && res.user ? mapFirebaseUser(res.user) : null;
+            return { user: res && res.user ? mapFirebaseUser(res.user) : null, error: null };
           } catch (err) {
-            throw err;
+            return { user: null, error: err };
           }
         };
         authBridge.signInEmail = async (email, password) => {
@@ -6596,20 +6632,14 @@
           if (persistencePromise) await persistencePromise;
           const provider = new authMod.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: "select_account" });
-          if (shouldPreferRedirectAuth()) {
-            try { sessionStorage.setItem("invoice-studio.authRedirectPending", "1"); } catch (e) {}
-            await authMod.signInWithRedirect(auth, provider);
-            return { redirected: true, user: null };
-          }
           try {
             const cred = await authMod.signInWithPopup(auth, provider);
             return { redirected: false, user: mapFirebaseUser(cred.user) };
           } catch (err) {
-            const code = String(err && err.code || "").toLowerCase();
+            const code = String((err && err.code) || "").toLowerCase();
             if (
               code === "auth/popup-blocked" ||
-              code === "auth/operation-not-supported-in-this-environment" ||
-              code === "auth/web-storage-unsupported"
+              code === "auth/operation-not-supported-in-this-environment"
             ) {
               try { sessionStorage.setItem("invoice-studio.authRedirectPending", "1"); } catch (e) {}
               await authMod.signInWithRedirect(auth, provider);
@@ -6647,22 +6677,28 @@
           }
         } catch (e) {}
 
-        sdkBridge.isReady = true;
-        sdkBridge.loading = false;
-        authBridge.isReady = true;
-        authBridge.loading = false;
-        window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: true } }));
-        window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: true } }));
-      } catch (err) {
-        sdkBridge.isReady = false;
-        sdkBridge.loading = false;
-        sdkBridge.initError = err;
-        authBridge.isReady = false;
-        authBridge.loading = false;
-        authBridge.initError = err;
-        window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: false, error: err } }));
-        window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: false, error: err } }));
-      }
+          sdkBridge.isReady = true;
+          sdkBridge.loading = false;
+          authBridge.isReady = true;
+          authBridge.loading = false;
+          window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: true } }));
+          window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: true } }));
+          return { ok: true };
+        } catch (err) {
+          sdkBridge.isReady = false;
+          sdkBridge.loading = false;
+          sdkBridge.initError = err;
+          authBridge.isReady = false;
+          authBridge.loading = false;
+          authBridge.initError = err;
+          window.dispatchEvent(new CustomEvent("invoice-studio-rtdb-sdk-ready", { detail: { ok: false, error: err } }));
+          window.dispatchEvent(new CustomEvent("invoice-studio-auth-sdk-ready", { detail: { ok: false, error: err } }));
+          return { ok: false, error: err };
+        }
+      })();
+      sdkBridge.readyPromise = initPromise;
+      authBridge.readyPromise = initPromise;
+      await initPromise;
     })();
   </script>
 
@@ -7350,43 +7386,64 @@
       }
 
       function classifyAuthError(err) {
-        const code = String((err && err.code) || "").toLowerCase();
+        const rawCode = String((err && err.code) || "").trim();
+        const code = rawCode.toLowerCase();
         const msg = String((err && err.message) || err || "").toLowerCase();
+        const codeTag = rawCode ? ` ([${rawCode}])` : "";
         if (code === "auth/wrong-password" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
-          return "Incorrect email or password. Please double-check and try again.";
+          return `Incorrect email or password. Please double-check and try again.${codeTag}`;
         }
         if (code === "auth/user-not-found") {
-          return "No account found with this email. Switch to Create Account to sign up.";
+          return `No account found with this email. Switch to Create Account to sign up.${codeTag}`;
         }
         if (code === "auth/email-already-in-use") {
-          return "An account with this email already exists. Switch to Sign In instead.";
+          return `An account with this email already exists. Switch to Sign In instead.${codeTag}`;
         }
         if (code === "auth/weak-password") {
-          return "Password is too weak. Use at least 8 characters with uppercase, lowercase, and a number.";
+          return `Password is too weak. Use at least 8 characters with uppercase, lowercase, and a number.${codeTag}`;
         }
         if (code === "auth/invalid-email") {
-          return "Please enter a valid email address.";
+          return `Please enter a valid email address.${codeTag}`;
         }
         if (code === "auth/too-many-requests") {
-          return "Too many attempts. Please wait a minute and try again.";
+          return `Too many attempts. Please wait a minute and try again.${codeTag}`;
         }
         if (code === "auth/unauthorized-domain") {
-          return "This domain is not yet authorized for Google Sign-In in Firebase Console. Use Email/Password or add this domain under Authentication -> Settings -> Authorized domains.";
+          return `This domain is not yet authorized in Firebase Authentication. Add this host under Firebase Console -> Authentication -> Settings -> Authorized domains.${codeTag}`;
         }
         if (code === "auth/operation-not-allowed") {
-          return "This sign-in method is not enabled in Firebase Authentication yet.";
+          return `This sign-in method is not enabled in Firebase Authentication. Enable it under Firebase Console -> Authentication -> Sign-in method.${codeTag}`;
+        }
+        if (code === "auth/popup-blocked") {
+          return `Sign-in popup was blocked by your browser. Allow popups for this site or try again.${codeTag}`;
         }
         if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-          return "Sign-in window was closed before completing. Please try again.";
+          return `Sign-in window was closed before completing. Please try again.${codeTag}`;
+        }
+        if (code === "auth/invalid-api-key") {
+          return `Invalid Firebase API key in project configuration. Verify your Firebase Web SDK apiKey.${codeTag}`;
+        }
+        if (code.startsWith("appcheck/") || code.includes("app-check") || msg.includes("appcheck/") || msg.includes("app-check") || msg.includes("app check")) {
+          return `Firebase App Check verification failed. Ensure this domain is registered with your reCAPTCHA Enterprise key.${codeTag}`;
+        }
+        if (code.includes("permission-denied")) {
+          return `Authentication request was blocked by Firebase project restrictions (App Check or authorized domain / API key rules). Register this domain in Firebase & Google Cloud Console.${codeTag}`;
         }
         if (code === "auth/account-exists-with-different-credential") {
-          return "An account already exists with this email using a different sign-in method.";
+          return `An account already exists with this email using a different sign-in method.${codeTag}`;
         }
         if (code === "auth/network-request-failed" || msg.includes("network") || msg.includes("offline") || msg.includes("failed to fetch")) {
-          return "Network offline. Check your internet connection or use Continue as Guest (Offline Only).";
+          return `Network offline or unreachable. Check your internet connection or use Continue as Guest (Offline Only).${codeTag}`;
         }
         if (msg.includes("auth_sdk_unavailable")) {
           return "Authentication service is still loading or offline. Try again or continue as Guest.";
+        }
+        if (rawCode) {
+          return `Authentication failed. Please try again. ([${rawCode}])`;
+        }
+        const rawMsg = String((err && err.message) || (typeof err === "string" ? err : "")).trim();
+        if (rawMsg) {
+          return `Authentication failed: ${rawMsg.slice(0, 180)}`;
         }
         return "Unable to complete authentication right now. Please try again.";
       }
@@ -16378,6 +16435,44 @@
           signUpPwInput.addEventListener("input", updateSignUpPasswordStrengthUI);
         }
 
+        async function ensureAuthSdkReady(methodName) {
+          let authSdk = getAuthSdk();
+          if (authSdk && authSdk.isReady && typeof authSdk[methodName] === "function") {
+            return { ok: true, authSdk: authSdk };
+          }
+          setAuthLoading(true, "Connecting…");
+          try {
+            const timeoutMs = 12000;
+            if (authSdk && authSdk.readyPromise && typeof authSdk.readyPromise.then === "function") {
+              await Promise.race([
+                authSdk.readyPromise,
+                new Promise(function (resolve) { setTimeout(resolve, timeoutMs); })
+              ]);
+            } else {
+              await new Promise(function (resolve) {
+                let done = false;
+                const finish = function () {
+                  if (done) return;
+                  done = true;
+                  window.removeEventListener("invoice-studio-auth-sdk-ready", onReady);
+                  resolve();
+                };
+                const onReady = function () { finish(); };
+                window.addEventListener("invoice-studio-auth-sdk-ready", onReady);
+                setTimeout(finish, timeoutMs);
+              });
+            }
+          } catch (e) {}
+          authSdk = getAuthSdk();
+          if (authSdk && authSdk.isReady && typeof authSdk[methodName] === "function") {
+            return { ok: true, authSdk: authSdk };
+          }
+          setAuthLoading(false);
+          const initErr = (authSdk && authSdk.initError) || new Error("Firebase Auth SDK failed to load from CDN (check internet connection or browser blockers).");
+          setAuthFeedback(classifyAuthError(initErr));
+          return { ok: false, authSdk: authSdk };
+        }
+
         // Tab 1: Email Sign In
         const signInForm = document.getElementById("authSignInPane");
         if (signInForm) {
@@ -16394,11 +16489,9 @@
               setAuthFeedback("Please enter your password.");
               return;
             }
-            const authSdk = getAuthSdk();
-            if (!authSdk || !authSdk.isReady || typeof authSdk.signInEmail !== "function") {
-              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
-              return;
-            }
+            const ready = await ensureAuthSdkReady("signInEmail");
+            if (!ready.ok) return;
+            const authSdk = ready.authSdk;
             setAuthLoading(true, "Signing in…");
             try {
               try { localStorage.removeItem(AUTH_MODE_LS); } catch (e) {}
@@ -16426,11 +16519,9 @@
               document.getElementById("authLoginEmail")?.focus();
               return;
             }
-            const authSdk = getAuthSdk();
-            if (!authSdk || !authSdk.isReady || typeof authSdk.sendPasswordReset !== "function") {
-              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
-              return;
-            }
+            const ready = await ensureAuthSdkReady("sendPasswordReset");
+            if (!ready.ok) return;
+            const authSdk = ready.authSdk;
             setAuthLoading(true, "Sending reset link…");
             try {
               await authSdk.sendPasswordReset(email);
@@ -16470,11 +16561,9 @@
               setAuthFeedback("Passwords do not match. Please re-enter to confirm.");
               return;
             }
-            const authSdk = getAuthSdk();
-            if (!authSdk || !authSdk.isReady || typeof authSdk.signUpEmail !== "function") {
-              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
-              return;
-            }
+            const ready = await ensureAuthSdkReady("signUpEmail");
+            if (!ready.ok) return;
+            const authSdk = ready.authSdk;
             setAuthLoading(true, "Creating your account…");
             try {
               try { localStorage.removeItem(AUTH_MODE_LS); } catch (e) {}
@@ -16501,10 +16590,11 @@
         if (btnGoogle) {
           btnGoogle.addEventListener("click", async function () {
             setAuthFeedback("");
-            const authSdk = getAuthSdk();
+            let authSdk = getAuthSdk();
             if (!authSdk || !authSdk.isReady || typeof authSdk.signInGoogle !== "function") {
-              setAuthFeedback(classifyAuthError(new Error("AUTH_SDK_UNAVAILABLE")));
-              return;
+              const ready = await ensureAuthSdkReady("signInGoogle");
+              if (!ready.ok) return;
+              authSdk = ready.authSdk;
             }
             setAuthLoading(true, "Connecting to Google…");
             try {
@@ -16724,11 +16814,17 @@
         if (!forceAttach && !hasPendingOrSavedFirebaseAuth()) {
           return;
         }
-        // Check Google redirect result cleanly on page load
+        // Check Google redirect result cleanly on page load without throwing uncaught errors
         if (typeof authSdk.handleRedirectResult === "function") {
-          authSdk.handleRedirectResult()
-            .then(function (redirectUser) {
+          Promise.resolve(authSdk.handleRedirectResult())
+            .then(function (result) {
               try { sessionStorage.removeItem("invoice-studio.authRedirectPending"); } catch (e) {}
+              if (!result) return;
+              if (result.error) {
+                setAuthFeedback(classifyAuthError(result.error));
+                return;
+              }
+              const redirectUser = result.user || (result.uid ? result : null);
               if (redirectUser && redirectUser.uid) {
                 try {
                   localStorage.removeItem(AUTH_MODE_LS);
