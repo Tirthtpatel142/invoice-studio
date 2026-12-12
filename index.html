@@ -8,12 +8,16 @@
   <meta property="og:title" content="Invoice Studio">
   <meta property="og:description" content="Self-contained offline Indian GST tax invoice and small-shop POS billing app with Simple Cash Memo and GST modes, Store Item Catalog with Gujarati/English voice input, 80mm thermal receipt print, and A4 vector PDF export.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="./icon-512.png">
   <meta name="theme-color" content="#18181b" id="metaThemeColor">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Invoice Studio">
-  <link rel="manifest" id="pwaManifestLink" href='data:application/manifest+json,{"name":"Invoice%20Studio","short_name":"Invoice%20Studio","start_url":".","display":"standalone","background_color":"%23f3f2ee","theme_color":"%2318181b","icons":[{"src":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%2796%27%20fill%3D%27%2318181b%27/%3E%3Ctext%20x%3D%2750%25%27%20y%3D%2756%25%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffffff%27%20font-family%3D%27Georgia,serif%27%20font-size%3D%27260%27%3EIS%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any%20maskable"}]}'>
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" id="pwaManifestLink" href="./manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
@@ -405,6 +409,9 @@
 
     .brand {
       margin-right: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
       font-family: "Instrument Serif", Georgia, serif;
       font-size: 24px;
       font-weight: 400;
@@ -414,6 +421,24 @@
       white-space: nowrap;
       flex-shrink: 0;
       user-select: none;
+    }
+
+    .brand-logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+      background: #0a0b0d;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    :root[data-theme="dark"] .brand-logo-badge,
+    body.dark .brand-logo-badge {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
     .topbar-actions {
@@ -430,6 +455,12 @@
       }
       .brand {
         font-size: 19px;
+        gap: 7px;
+      }
+      .brand-logo-badge {
+        width: 23px;
+        height: 23px;
+        border-radius: 6px;
       }
       .topbar-actions {
         gap: 5px;
@@ -2919,8 +2950,31 @@
       flex-wrap: wrap;
     }
 
+    .about-brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .about-logo-img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      display: block;
+      background: #0a0b0d;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    :root[data-theme="dark"] .about-logo-img,
+    body.dark .about-logo-img {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
     .about-app-name {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--ink);
     }
@@ -4097,7 +4151,7 @@
         width: auto !important;
         height: auto !important;
       }
-      .topbar, .editor, .toast, .fab-bar, .preview-toolbar, .settings-modal { display: none !important; }
+      .topbar, .editor, .toast, .fab-bar, .preview-toolbar, .settings-modal, .app-splash, .auth-gate, .profile-modal, .workspace-status-dock { display: none !important; }
       .layout { display: block !important; min-height: 0 !important; }
       .preview {
         position: static !important;
@@ -4273,20 +4327,31 @@
       margin-bottom: 16px;
     }
     .auth-emblem {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, var(--accent) 0%, #0ea5e9 100%);
-      color: #ffffff;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: #0a0b0d;
+      border: 1px solid rgba(24, 24, 27, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 28px -8px var(--accent-glow);
+      overflow: hidden;
+      box-shadow:
+        0 14px 32px -8px rgba(0, 0, 0, 0.32),
+        0 2px 6px rgba(0, 0, 0, 0.14);
       margin-bottom: 12px;
     }
-    .auth-emblem svg {
-      width: 28px;
-      height: 28px;
+    :root[data-theme="dark"] .auth-emblem,
+    body.dark .auth-emblem {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 16px 36px -8px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .auth-emblem-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
     .auth-title {
@@ -4901,6 +4966,214 @@
       margin-top: 2px;
     }
 
+    /* ---- Futuristic Branded Startup Splash Overlay ---- */
+    .app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse 68% 54% at 50% 34%, rgba(24, 24, 27, 0.06), transparent 65%),
+        linear-gradient(160deg, #f7f6f2 0%, #f1efe9 55%, #f5f4f0 100%);
+      color: var(--ink);
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 280ms ease, transform 280ms ease;
+    }
+    :root[data-theme="dark"] .app-splash,
+    body.dark .app-splash {
+      background:
+        radial-gradient(ellipse 64% 50% at 50% 34%, rgba(255, 255, 255, 0.07), transparent 65%),
+        linear-gradient(160deg, #090b0f 0%, #0f1218 55%, #0a0c10 100%);
+      color: #f4f4f5;
+    }
+    .app-splash.is-hidden {
+      opacity: 0;
+      transform: scale(1.015);
+      pointer-events: none;
+    }
+    .app-splash[hidden] {
+      display: none !important;
+    }
+    .splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 300px;
+      width: 100%;
+    }
+    .splash-logo-frame {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0a0b0d;
+      border: 1px solid rgba(24, 24, 27, 0.16);
+      box-shadow:
+        0 22px 48px -12px rgba(0, 0, 0, 0.34),
+        0 4px 12px rgba(0, 0, 0, 0.16);
+      margin-bottom: 18px;
+      animation: splashLogoIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    :root[data-theme="dark"] .splash-logo-frame,
+    body.dark .splash-logo-frame {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 24px 56px -12px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .splash-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .splash-title {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: inherit;
+    }
+    .splash-version {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+    .splash-loader-track {
+      margin-top: 22px;
+      width: 156px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(24, 24, 27, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+    :root[data-theme="dark"] .splash-loader-track,
+    body.dark .splash-loader-track {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .splash-loader-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 44%;
+      border-radius: 999px;
+      background: var(--ink);
+      animation: splashSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    :root[data-theme="dark"] .splash-loader-bar,
+    body.dark .splash-loader-bar {
+      background: #f4f4f5;
+    }
+    .splash-status {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    @keyframes splashLogoIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes splashSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* ---- Non-Blocking Workspace Sync & Offline Status Dock ---- */
+    .workspace-status-dock {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 980;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+    }
+    :root[data-theme="dark"] .status-pill,
+    body.dark .status-pill {
+      background: rgba(24, 27, 34, 0.92);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f4f4f5;
+    }
+    .status-pill[hidden] {
+      display: none !important;
+    }
+    .status-pill.is-offline {
+      background: rgba(255, 251, 235, 0.95);
+      border-color: rgba(180, 83, 9, 0.34);
+      color: #92400e;
+    }
+    :root[data-theme="dark"] .status-pill.is-offline,
+    body.dark .status-pill.is-offline {
+      background: rgba(41, 28, 12, 0.94);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .status-pill-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.8px solid currentColor;
+      border-top-color: transparent;
+      animation: statusSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    .status-pill-icon {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: block;
+    }
+    @keyframes statusSpin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 960px) {
+      .workspace-status-dock {
+        left: 12px;
+        bottom: 76px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-splash,
+      .splash-logo-frame,
+      .splash-loader-bar,
+      .status-pill-spinner {
+        animation: none !important;
+        transition: none !important;
+      }
+      .splash-loader-bar {
+        width: 100%;
+        opacity: 0.45;
+      }
+    }
+
     @media (max-width: 520px) {
       .auth-card {
         padding: 22px 18px 20px;
@@ -4919,8 +5192,26 @@
   </style>
 </head>
 <body data-tab="invoice">
+  <!-- Futuristic Branded Startup Splash Overlay -->
+  <div class="app-splash" id="appSplashOverlay" role="status" aria-live="polite" aria-label="Loading Invoice Studio">
+    <div class="splash-inner">
+      <div class="splash-logo-frame">
+        <img class="splash-logo-img" src="./icon-192.png" alt="Invoice Studio logo" width="84" height="84">
+      </div>
+      <h1 class="splash-title">Invoice Studio</h1>
+      <p class="splash-version">Version 1</p>
+      <div class="splash-loader-track" aria-hidden="true">
+        <span class="splash-loader-bar"></span>
+      </div>
+      <p class="splash-status" id="appSplashStatus">Initializing secure workspace…</p>
+    </div>
+  </div>
+
   <header class="topbar">
-    <div class="brand">Invoice Studio</div>
+    <div class="brand">
+      <img class="brand-logo-badge" src="./icon-192.png" alt="" width="28" height="28" aria-hidden="true">
+      <span>Invoice Studio</span>
+    </div>
     <div class="topbar-actions">
       <button type="button" id="btnNew">New</button>
       <button type="button" id="btnSave">Save</button>
@@ -6006,7 +6297,10 @@
           </div>
           <div class="about-card">
             <div class="about-top">
-              <span class="about-app-name">Invoice Studio</span>
+              <div class="about-brand-wrap">
+                <img class="about-logo-img" src="./icon-192.png" alt="Invoice Studio logo" width="38" height="38">
+                <span class="about-app-name">Invoice Studio</span>
+              </div>
               <span class="about-ver-badge" id="aboutAppVersion">Version 1</span>
             </div>
             <p class="about-desc">
@@ -6146,12 +6440,7 @@
     <div class="auth-card">
       <div class="auth-brand-head">
         <div class="auth-emblem" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 2h12a1 1 0 0 1 1 1v18l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1z"/>
-            <line x1="9" y1="8" x2="15" y2="8"/>
-            <line x1="9" y1="12" x2="15" y2="12"/>
-            <line x1="9" y1="16" x2="12" y2="16"/>
-          </svg>
+          <img class="auth-emblem-img" src="./icon-192.png" alt="Invoice Studio logo" width="64" height="64">
         </div>
         <h1 class="auth-title" id="authGateTitle">Invoice Studio</h1>
         <p class="auth-tagline">Smart GST Billing, Thermal POS &amp; Encrypted Cloud Sync</p>
@@ -6357,6 +6646,14 @@
         <div class="profile-section">
           <h3 class="profile-sec-title">Security &amp; Session</h3>
 
+          <div class="profile-action-row" id="profileSyncNowRow" hidden>
+            <div class="profile-action-info">
+              <span class="profile-action-title">Cloud Workspace Sync</span>
+              <span class="profile-action-sub" id="profileLastSyncedText">Synced with your account</span>
+            </div>
+            <button type="button" class="sm" id="btnProfileSyncNow">Sync Now</button>
+          </div>
+
           <div class="profile-action-row">
             <div class="profile-action-info">
               <span class="profile-action-title">4-Digit App Lock PIN</span>
@@ -6376,6 +6673,26 @@
           <button type="button" class="danger-btn profile-signout-btn" id="btnProfileSignOut">Sign Out</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Workspace Sync & Offline Status Indicators -->
+  <div class="workspace-status-dock" id="workspaceStatusDock" aria-live="polite">
+    <div class="status-pill" id="workspaceSyncPill" role="status" hidden>
+      <span class="status-pill-spinner" aria-hidden="true"></span>
+      <span>Syncing workspace…</span>
+    </div>
+    <div class="status-pill is-offline" id="offlineStatusPill" role="status" hidden>
+      <svg class="status-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="1" y1="1" x2="23" y2="23"/>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+      </svg>
+      <span>Offline · Saved Locally</span>
     </div>
   </div>
 
@@ -7493,6 +7810,7 @@
         isGuest: false
       };
       let authSyncStatus = "offline"; // "synced" | "syncing" | "offline"
+      let lastAccountSyncedAt = 0;
       let activePersonalization = defaultPersonalization();
       let authUnsubscribe = null;
       let userAccountWatchUnsub = null;
@@ -7500,6 +7818,52 @@
       let isApplyingAccountSync = false;
       let authBootResolved = false;
       let profileTriggerEl = null;
+      let splashDismissed = false;
+      let splashSafetyTimer = null;
+      const splashStartedAt = Date.now();
+
+      function isBrowserOffline(navObj) {
+        const nav = navObj || (typeof navigator !== "undefined" ? navigator : null);
+        return Boolean(nav && nav.onLine === false);
+      }
+
+      function formatLastSyncedLabel(ts, syncStatus, isOnline, nowMs) {
+        if (isOnline === false) {
+          return "Offline · Local changes saved";
+        }
+        if (syncStatus === "syncing") {
+          return "Syncing workspace…";
+        }
+        if (syncStatus === "synced") {
+          const stamp = Number(ts) || 0;
+          if (stamp > 0) {
+            const now = Number(nowMs) || Date.now();
+            if (Math.abs(now - stamp) < 60000) {
+              return "Synced · Just now";
+            }
+            try {
+              const tStr = new Date(stamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              return `Synced · ${tStr}`;
+            } catch (e) {
+              return "Synced with your account";
+            }
+          }
+          return "Synced with your account";
+        }
+        return "Offline · Local changes saved";
+      }
+
+      function getFirstEmptyAuthFieldId(tab, values) {
+        const ids = tab === "signup"
+          ? ["authSignUpName", "authSignUpEmail", "authSignUpPassword", "authSignUpConfirm"]
+          : ["authLoginEmail", "authLoginPassword"];
+        const vals = values || {};
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          if (!String(vals[id] || "").trim()) return id;
+        }
+        return ids[0];
+      }
 
       function getActiveScopeKey() {
         return getAccountScopeKey(authSession);
@@ -15976,11 +16340,35 @@
         if (pinStatusTxt) {
           pinStatusTxt.textContent = isAppLockEnabled() ? "Enabled on this device" : "Not enabled on this device";
         }
+        const syncNowRow = document.getElementById("profileSyncNowRow");
+        const lastSyncedTxt = document.getElementById("profileLastSyncedText");
+        const btnSyncNow = document.getElementById("btnProfileSyncNow");
+        if (syncNowRow) syncNowRow.hidden = !isSignedIn;
+        if (lastSyncedTxt) {
+          lastSyncedTxt.textContent = formatLastSyncedLabel(lastAccountSyncedAt, authSyncStatus, !isBrowserOffline());
+        }
+        if (btnSyncNow) {
+          btnSyncNow.disabled = !isSignedIn || authSyncStatus === "syncing";
+          btnSyncNow.textContent = authSyncStatus === "syncing" ? "Syncing…" : "Sync Now";
+        }
         if (btnSignOut) {
           btnSignOut.textContent = isSignedIn ? "Sign Out" : "Exit Guest Mode / Sign In";
         }
 
         renderPersonalizationControls();
+        renderWorkspaceStatusIndicators();
+      }
+
+      function renderWorkspaceStatusIndicators() {
+        const offline = isBrowserOffline();
+        const syncPill = document.getElementById("workspaceSyncPill");
+        const offlinePill = document.getElementById("offlineStatusPill");
+        if (syncPill) {
+          syncPill.hidden = !(canUseCloudSync(authSession) && authSyncStatus === "syncing" && !offline);
+        }
+        if (offlinePill) {
+          offlinePill.hidden = !offline;
+        }
       }
 
       function openProfileModal() {
@@ -16106,6 +16494,7 @@
           const payload = buildAccountWorkspacePayload();
           await sdk.setPath(`users/${sanitizeScopeSegment(uid)}/workspace`, payload);
           if (authSession.uid === uid) {
+            lastAccountSyncedAt = Date.now();
             authSyncStatus = "synced";
             renderProfileUI();
           }
@@ -16126,14 +16515,20 @@
         }, 650);
       }
 
-      async function startUserAccountSync(uid) {
+      async function startUserAccountSync(uid, options) {
+        const opts = options || {};
         stopUserAccountSync();
-        if (!canUseCloudSync(authSession) || authSession.uid !== uid) return;
+        if (!canUseCloudSync(authSession) || authSession.uid !== uid) return false;
+        if (isBrowserOffline()) {
+          authSyncStatus = "offline";
+          renderProfileUI();
+          return false;
+        }
         const sdk = getDefaultRtdbSdk();
         if (!sdk || !sdk.isReady || typeof sdk.getPath !== "function") {
           authSyncStatus = "offline";
           renderProfileUI();
-          return;
+          return false;
         }
         const safeUid = sanitizeScopeSegment(uid);
         const path = `users/${safeUid}/workspace`;
@@ -16141,7 +16536,7 @@
         renderProfileUI();
         try {
           const remote = await sdk.getPath(path);
-          if (authSession.uid !== uid) return;
+          if (authSession.uid !== uid) return false;
           if (remote) {
             applyRemoteAccountWorkspace(remote, uid);
             // Push merged state back if local device had additional data
@@ -16149,7 +16544,8 @@
           } else {
             await sdk.setPath(path, buildAccountWorkspacePayload());
           }
-          if (authSession.uid !== uid) return;
+          if (authSession.uid !== uid) return false;
+          lastAccountSyncedAt = Date.now();
           authSyncStatus = "synced";
           renderProfileUI();
 
@@ -16163,6 +16559,7 @@
                   if (!val.updatedByDevice || val.updatedByDevice !== devId) {
                     applyRemoteAccountWorkspace(val, uid);
                   }
+                  lastAccountSyncedAt = Date.now();
                   authSyncStatus = "synced";
                   renderProfileUI();
                 }
@@ -16175,12 +16572,38 @@
               }
             );
           }
+          if (opts.showToast) toast("Workspace synced to cloud");
+          return true;
         } catch (err) {
           if (authSession.uid === uid) {
             authSyncStatus = "offline";
             renderProfileUI();
           }
+          if (opts.showToast) toast(classifySyncError(err));
+          return false;
         }
+      }
+
+      async function syncNowUserAccountWorkspace() {
+        if (!canUseCloudSync(authSession)) return false;
+        if (isBrowserOffline()) {
+          authSyncStatus = "offline";
+          renderProfileUI();
+          toast("Offline · Changes saved locally and will sync when online");
+          return false;
+        }
+        const sdk = getDefaultRtdbSdk();
+        if (sdk && !sdk.isReady && sdk.readyPromise && typeof sdk.readyPromise.then === "function") {
+          authSyncStatus = "syncing";
+          renderProfileUI();
+          try {
+            await Promise.race([
+              sdk.readyPromise,
+              new Promise(function (resolve) { setTimeout(resolve, 6000); })
+            ]);
+          } catch (e) {}
+        }
+        return startUserAccountSync(authSession.uid, { showToast: true });
       }
 
       // ---- Strict Session Switching & Auth Gate Control ----
@@ -16211,6 +16634,52 @@
         });
       }
 
+      function focusFirstEmptyAuthInput(tab) {
+        const gate = document.getElementById("authGateOverlay");
+        if (!gate || gate.hidden) return;
+        const splash = document.getElementById("appSplashOverlay");
+        if (splash && !splash.hidden && !splash.classList.contains("is-hidden")) return;
+        const activeTabName = tab || (document.getElementById("authTabSignUp")?.classList.contains("on") ? "signup" : "signin");
+        const ids = activeTabName === "signup"
+          ? ["authSignUpName", "authSignUpEmail", "authSignUpPassword", "authSignUpConfirm"]
+          : ["authLoginEmail", "authLoginPassword"];
+        const vals = {};
+        ids.forEach(function (id) {
+          const el = document.getElementById(id);
+          vals[id] = el ? el.value : "";
+        });
+        const targetId = getFirstEmptyAuthFieldId(activeTabName, vals);
+        const targetEl = document.getElementById(targetId);
+        if (targetEl && typeof targetEl.focus === "function") {
+          setTimeout(function () {
+            try { targetEl.focus(); } catch (e) {}
+          }, 20);
+        }
+      }
+
+      function dismissSplashScreen(statusText) {
+        if (splashDismissed) return;
+        splashDismissed = true;
+        clearTimeout(splashSafetyTimer);
+        splashSafetyTimer = null;
+        const splash = document.getElementById("appSplashOverlay");
+        if (!splash) {
+          focusFirstEmptyAuthInput();
+          return;
+        }
+        const statusEl = document.getElementById("appSplashStatus");
+        if (statusEl && statusText) statusEl.textContent = statusText;
+        const elapsed = Date.now() - splashStartedAt;
+        const minHoldMs = Math.max(0, 240 - elapsed);
+        setTimeout(function () {
+          splash.classList.add("is-hidden");
+          setTimeout(function () {
+            splash.hidden = true;
+            focusFirstEmptyAuthInput();
+          }, 290);
+        }, minHoldMs);
+      }
+
       function switchAuthTab(tab) {
         const isSignUp = tab === "signup";
         const tabIn = document.getElementById("authTabSignIn");
@@ -16228,6 +16697,7 @@
         if (paneIn) paneIn.hidden = isSignUp;
         if (paneUp) paneUp.hidden = !isSignUp;
         setAuthFeedback("");
+        focusFirstEmptyAuthInput(isSignUp ? "signup" : "signin");
       }
 
       function updateSignUpPasswordStrengthUI() {
@@ -16778,6 +17248,14 @@
           });
         }
 
+        // Manual "Sync Now" inside Profile Modal
+        const btnProfileSyncNow = document.getElementById("btnProfileSyncNow");
+        if (btnProfileSyncNow) {
+          btnProfileSyncNow.addEventListener("click", function () {
+            syncNowUserAccountWorkspace();
+          });
+        }
+
         // Sign Out / Exit Guest Mode
         const btnSignOut = document.getElementById("btnProfileSignOut");
         if (btnSignOut) {
@@ -16785,6 +17263,22 @@
             handleSignOutOrExitGuest();
           });
         }
+
+        // Live Online / Offline status updates + auto-sync when connectivity returns
+        window.addEventListener("online", function () {
+          renderWorkspaceStatusIndicators();
+          renderProfileUI();
+          if (canUseCloudSync(authSession)) {
+            startUserAccountSync(authSession.uid);
+          }
+        });
+        window.addEventListener("offline", function () {
+          if (canUseCloudSync(authSession)) {
+            authSyncStatus = "offline";
+          }
+          renderWorkspaceStatusIndicators();
+          renderProfileUI();
+        });
 
         // Re-sync account & rooms if Firebase SDK finishes loading asynchronously
         window.addEventListener("invoice-studio-auth-sdk-ready", function () {
@@ -16873,6 +17367,7 @@
               showAuthGate(false);
             }
           }
+          dismissSplashScreen();
         });
       }
 
@@ -16920,6 +17415,7 @@
       wireEvents();
       initPermissionsAndAudio();
       renderInstallAppUI();
+      renderWorkspaceStatusIndicators();
       resetCatalogForm();
       renderBusinessSwitchers();
       renderPinSettingsUI();
@@ -16934,14 +17430,27 @@
       setPreviewFormat("a4");
       renderPreviews();
 
-      // Strict Authentication Gate on startup: restore Guest Mode if explicitly chosen, else wait for Firebase Auth session
+      // Strict Authentication Gate + Branded Splash Lifecycle on startup
       (function bootAuthenticationGate() {
         let savedAuthMode = "";
         try { savedAuthMode = localStorage.getItem(AUTH_MODE_LS) || ""; } catch (e) {}
+        const waitingForSavedAuth = savedAuthMode !== "guest" && hasPendingOrSavedFirebaseAuth() && !isBrowserOffline();
+
         if (savedAuthMode === "guest") {
           switchActiveSession({ status: "guest", isGuest: true });
+          dismissSplashScreen("Workspace ready");
         } else {
           showAuthGate(false);
+          if (waitingForSavedAuth) {
+            const splashStatus = document.getElementById("appSplashStatus");
+            if (splashStatus) splashStatus.textContent = "Restoring secure session…";
+            // Fast safety timeout so offline or slow networks never trap users on the splash screen
+            splashSafetyTimer = setTimeout(function () {
+              dismissSplashScreen();
+            }, 1800);
+          } else {
+            dismissSplashScreen();
+          }
         }
         attachFirebaseAuthObserver();
       })();
