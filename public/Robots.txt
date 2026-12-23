@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.google.com/url?sa=E\&source=gmail\&q=https://tirthtpatel142.github.io/invoice-studio/sitemap.xml
